@@ -1,0 +1,531 @@
+{
+ "split": {
+  "test_stores": [
+   "S006",
+   "S007",
+   "S012",
+   "S016",
+   "S041",
+   "S043",
+   "S044",
+   "S047",
+   "S048",
+   "S050",
+   "S052",
+   "S053"
+  ],
+  "n_dev_stores": 48,
+  "n_test_stores": 12,
+  "dev_rows": 576,
+  "test_rows": 144,
+  "dev_rate": 0.5902777777777778,
+  "test_rate": 0.5625,
+  "test_by_city": {
+   "Bengaluru": 2,
+   "Chennai": 2,
+   "Delhi": 2,
+   "Hyderabad": 2,
+   "Mumbai": 2,
+   "Pune": 2
+  }
+ },
+ "dev_cv": {
+  "Baseline A: overall rate": {
+   "pr_auc": 0.5134875075761299,
+   "roc_auc": 0.3566550348953141
+  },
+  "Baseline B: rate by format": {
+   "pr_auc": 0.6883834813869596,
+   "roc_auc": 0.6059571286141575
+  },
+  "Logistic regression": {
+   "pr_auc": 0.9560329805163545,
+   "roc_auc": 0.9462612163509471
+  },
+  "Logistic regression, no rent estimate": {
+   "pr_auc": 0.8309067473375359,
+   "roc_auc": 0.7825024925224326
+  },
+  "Random forest (depth 4)": {
+   "pr_auc": 0.9437333743235252,
+   "roc_auc": 0.9298105682951147
+  }
+ },
+ "chosen": "Logistic regression",
+ "data_costs": {
+  "avg_profit_profitable_month": 230986.67672209028,
+  "avg_loss_unprofitable_month": 180777.46976588626,
+  "ratio_fp_to_fn": 0.7826315886755113
+ },
+ "thresholds": {
+  "Equal cost (FP 1 : FN 1)": 0.24999999999999994,
+  "False alarm costs 2x (FP 2 : FN 1)": 0.48999999999999994,
+  "False alarm costs 3x (FP 3 : FN 1)": 0.63,
+  "Missed site costs 2x (FP 1 : FN 2)": 0.24999999999999994,
+  "Data-based (FP 0.78 : FN 1)": 0.24999999999999994
+ },
+ "test": {
+  "Baseline A: overall rate": {
+   "precision": 0.5625,
+   "recall": 1.0,
+   "f1": 0.72,
+   "pr_auc": 0.5625,
+   "roc_auc": 0.5,
+   "brier": 0.24686535493827158
+  },
+  "Baseline B: rate by format": {
+   "precision": 0.5833333333333334,
+   "recall": 0.7777777777777778,
+   "f1": 0.6666666666666666,
+   "pr_auc": 0.5761316872427984,
+   "roc_auc": 0.4929453262786596,
+   "brier": 0.27546170824878036
+  },
+  "Logistic regression": {
+   "precision": 0.7857142857142857,
+   "recall": 0.8148148148148148,
+   "f1": 0.8,
+   "pr_auc": 0.8633695865177347,
+   "roc_auc": 0.8633156966490299,
+   "brier": 0.14461453390453377
+  },
+  "Logistic regression, no rent estimate": {
+   "precision": 0.8055555555555556,
+   "recall": 0.7160493827160493,
+   "f1": 0.7581699346405228,
+   "pr_auc": 0.8607694003527336,
+   "roc_auc": 0.8633156966490299,
+   "brier": 0.15101723928152955
+  },
+  "Random forest (depth 4)": {
+   "precision": 0.7604166666666666,
+   "recall": 0.9012345679012346,
+   "f1": 0.8248587570621468,
+   "pr_auc": 0.8424039780521262,
+   "roc_auc": 0.8303938859494415,
+   "brier": 0.16784259306103838
+  }
+ },
+ "test_ci": {
+  "Baseline A: overall rate": [
+   0.3472222222222222,
+   0.75
+  ],
+  "Baseline B: rate by format": [
+   0.35376726925338037,
+   0.7905661027568923
+  ],
+  "Logistic regression": [
+   0.6932171699088993,
+   0.9424232100123462
+  ],
+  "Logistic regression, no rent estimate": [
+   0.6992789579912425,
+   0.9392070938106819
+  ],
+  "Random forest (depth 4)": [
+   0.656619945372569,
+   0.925450029068938
+  ]
+ },
+ "test_gain_vs_B": {
+  "mean": 0.2528056841952494,
+  "ci": [
+   0.043304497407791104,
+   0.512117456301517
+  ],
+  "share_positive": 0.992
+ },
+ "test_recall_ci": [
+  0.5121619830328739,
+  1.0
+ ],
+ "test_precision_ci": [
+  0.6663690476190476,
+  0.8889880952380951
+ ],
+ "test_cost": {
+  "Equal cost (FP 1 : FN 1)": {
+   "threshold": 0.24999999999999994,
+   "model": 0.1875,
+   "baseline_B": 0.4375,
+   "approve_all": 0.4375,
+   "reject_all": 0.5625
+  },
+  "False alarm costs 2x (FP 2 : FN 1)": {
+   "threshold": 0.48999999999999994,
+   "model": 0.3541666666666667,
+   "baseline_B": 0.75,
+   "approve_all": 0.875,
+   "reject_all": 0.5625
+  },
+  "False alarm costs 3x (FP 3 : FN 1)": {
+   "threshold": 0.63,
+   "model": 0.4513888888888889,
+   "baseline_B": 1.0625,
+   "approve_all": 1.3125,
+   "reject_all": 0.5625
+  },
+  "Missed site costs 2x (FP 1 : FN 2)": {
+   "threshold": 0.24999999999999994,
+   "model": 0.1875,
+   "baseline_B": 0.5625,
+   "approve_all": 0.4375,
+   "reject_all": 1.125
+  },
+  "Data-based (FP 0.78 : FN 1)": {
+   "threshold": 0.24999999999999994,
+   "model": 0.14674342287665837,
+   "baseline_B": 0.3695723714610973,
+   "approve_all": 0.3424013200455362,
+   "reject_all": 0.5625
+  }
+ },
+ "time_aware": {
+  "Later months, same stores (train months 1-8, test months 11-12, development stores)": {
+   "rows_test": 96,
+   "rate_test": 0.5729166666666666,
+   "Baseline B: rate by format": {
+    "precision": 0.671875,
+    "recall": 0.7818181818181819,
+    "f1": 0.7226890756302521,
+    "pr_auc": 0.7379904225178616,
+    "roc_auc": 0.7031042128603103,
+    "brier": 0.21514296611952863
+   },
+   "Logistic regression": {
+    "precision": 0.8387096774193549,
+    "recall": 0.9454545454545454,
+    "f1": 0.8888888888888888,
+    "pr_auc": 0.9362557082564008,
+    "roc_auc": 0.927050997782705,
+    "brier": 0.09810117095278388
+   }
+  },
+  "Later months and new stores (train development stores months 1-8, test stores months 11-12)": {
+   "rows_test": 24,
+   "rate_test": 0.5,
+   "Baseline B: rate by format": {
+    "precision": 0.5555555555555556,
+    "recall": 0.8333333333333334,
+    "f1": 0.6666666666666666,
+    "pr_auc": 0.5185185185185185,
+    "roc_auc": 0.4583333333333334,
+    "brier": 0.2972744530213754
+   },
+   "Logistic regression": {
+    "precision": 0.7142857142857143,
+    "recall": 0.8333333333333334,
+    "f1": 0.7692307692307693,
+    "pr_auc": 0.7648809523809523,
+    "roc_auc": 0.7916666666666667,
+    "brier": 0.18156414947609958
+   }
+  }
+ },
+ "monthly_profit_rate": {
+  "1": 0.6,
+  "2": 0.6166666666666667,
+  "3": 0.6333333333333333,
+  "4": 0.6333333333333333,
+  "5": 0.6,
+  "6": 0.5666666666666667,
+  "7": 0.6,
+  "8": 0.5166666666666667,
+  "9": 0.55,
+  "10": 0.5833333333333334,
+  "11": 0.55,
+  "12": 0.5666666666666667
+ },
+ "revenue_test": {
+  "ridge": {
+   "r2": 0.8767356070544555,
+   "mape": 0.16712588325407365,
+   "r2_ci": [
+    0.7953644241811163,
+    0.9315627204937644
+   ],
+   "mape_ci": [
+    0.07775164754434084,
+    0.30516775528290696
+   ]
+  },
+  "footfall_only": {
+   "r2": 0.760132249074805,
+   "mape": 0.25014284767709327
+  },
+  "mean_baseline": {
+   "r2": -0.10144753300262832,
+   "mape": 0.7087453284205467
+  },
+  "loo_sd_dev": 0.08091907006757507,
+  "n": 12
+ },
+ "sim_coverage": {
+  "p10_p90": 0.6111111111111112,
+  "p05_p95": 0.7361111111111112,
+  "median_bias": -0.052665962739997074,
+  "n": 144
+ },
+ "profit_backtest_test": {
+  "leakage_safe": {
+   "spearman": 0.958041958041958,
+   "sign": 0.8333333333333334,
+   "mae": 55733.01449178678
+  },
+  "full_data_parameters": {
+   "spearman": 0.972027972027972,
+   "sign": 0.8333333333333334,
+   "mae": 47562.9399818177
+  }
+ },
+ "errors": {
+  "overall_error_rate": 0.14305555555555555,
+  "fp": 57,
+  "fn": 46,
+  "by_city": [
+   {
+    "city": "Bengaluru",
+    "rows": 132,
+    "error_rate": 0.129,
+    "fp": 8,
+    "fn": 9,
+    "share_profitable": 0.644
+   },
+   {
+    "city": "Chennai",
+    "rows": 120,
+    "error_rate": 0.092,
+    "fp": 7,
+    "fn": 4,
+    "share_profitable": 0.275
+   },
+   {
+    "city": "Delhi",
+    "rows": 60,
+    "error_rate": 0.133,
+    "fp": 3,
+    "fn": 5,
+    "share_profitable": 0.833
+   },
+   {
+    "city": "Hyderabad",
+    "rows": 72,
+    "error_rate": 0.194,
+    "fp": 2,
+    "fn": 12,
+    "share_profitable": 0.472
+   },
+   {
+    "city": "Mumbai",
+    "rows": 144,
+    "error_rate": 0.201,
+    "fp": 19,
+    "fn": 10,
+    "share_profitable": 0.688
+   },
+   {
+    "city": "Pune",
+    "rows": 192,
+    "error_rate": 0.125,
+    "fp": 18,
+    "fn": 6,
+    "share_profitable": 0.625
+   }
+  ],
+  "by_format": [
+   {
+    "format": "High street",
+    "rows": 180,
+    "error_rate": 0.122,
+    "fp": 12,
+    "fn": 10,
+    "share_profitable": 0.722
+   },
+   {
+    "format": "Mixed-use",
+    "rows": 132,
+    "error_rate": 0.227,
+    "fp": 3,
+    "fn": 27,
+    "share_profitable": 0.727
+   },
+   {
+    "format": "Office district",
+    "rows": 180,
+    "error_rate": 0.089,
+    "fp": 12,
+    "fn": 4,
+    "share_profitable": 0.556
+   },
+   {
+    "format": "Residential",
+    "rows": 144,
+    "error_rate": 0.194,
+    "fp": 23,
+    "fn": 5,
+    "share_profitable": 0.458
+   },
+   {
+    "format": "Transit-adjacent",
+    "rows": 84,
+    "error_rate": 0.083,
+    "fp": 7,
+    "fn": 0,
+    "share_profitable": 0.345
+   }
+  ],
+  "by_size": [
+   {
+    "size_band": "small",
+    "rows": 240,
+    "error_rate": 0.096,
+    "fp": 23,
+    "fn": 0,
+    "share_profitable": 0.654
+   },
+   {
+    "size_band": "medium",
+    "rows": 240,
+    "error_rate": 0.079,
+    "fp": 13,
+    "fn": 6,
+    "share_profitable": 0.521
+   },
+   {
+    "size_band": "large",
+    "rows": 240,
+    "error_rate": 0.254,
+    "fp": 21,
+    "fn": 40,
+    "share_profitable": 0.579
+   }
+  ],
+  "worst_stores": [
+   {
+    "store_id": "S050",
+    "error_rate": 0.833,
+    "share": 0.833,
+    "city": "Mumbai",
+    "format": "High street"
+   },
+   {
+    "store_id": "S032",
+    "error_rate": 0.75,
+    "share": 0.75,
+    "city": "Hyderabad",
+    "format": "Mixed-use"
+   },
+   {
+    "store_id": "S037",
+    "error_rate": 0.583,
+    "share": 0.583,
+    "city": "Bengaluru",
+    "format": "Mixed-use"
+   },
+   {
+    "store_id": "S001",
+    "error_rate": 0.5,
+    "share": 0.5,
+    "city": "Pune",
+    "format": "Mixed-use"
+   },
+   {
+    "store_id": "S015",
+    "error_rate": 0.5,
+    "share": 0.5,
+    "city": "Mumbai",
+    "format": "Residential"
+   }
+  ],
+  "stores_over_30pct_error": 11,
+  "error_rate_near_break_even": 0.3611111111111111,
+  "error_rate_far": 0.07037037037037037,
+  "revenue_test_stores": [
+   {
+    "store_id": "S006",
+    "city": "Pune",
+    "revenue": 1728616.587,
+    "pred": 1572780.944,
+    "pct_err": -0.09
+   },
+   {
+    "store_id": "S007",
+    "city": "Mumbai",
+    "revenue": 1686580.283,
+    "pred": 1849128.625,
+    "pct_err": 0.096
+   },
+   {
+    "store_id": "S012",
+    "city": "Hyderabad",
+    "revenue": 634668.082,
+    "pred": 778547.13,
+    "pct_err": 0.227
+   },
+   {
+    "store_id": "S016",
+    "city": "Delhi",
+    "revenue": 1796120.901,
+    "pred": 1678502.252,
+    "pct_err": -0.065
+   },
+   {
+    "store_id": "S041",
+    "city": "Bengaluru",
+    "revenue": 2997940.698,
+    "pred": 3733986.87,
+    "pct_err": 0.246
+   },
+   {
+    "store_id": "S043",
+    "city": "Pune",
+    "revenue": 1949088.332,
+    "pred": 1979164.975,
+    "pct_err": 0.015
+   },
+   {
+    "store_id": "S044",
+    "city": "Hyderabad",
+    "revenue": 2319421.042,
+    "pred": 2344141.558,
+    "pct_err": 0.011
+   },
+   {
+    "store_id": "S047",
+    "city": "Bengaluru",
+    "revenue": 982017.542,
+    "pred": 1099684.109,
+    "pct_err": 0.12
+   },
+   {
+    "store_id": "S048",
+    "city": "Chennai",
+    "revenue": 305321.959,
+    "pred": 564718.683,
+    "pct_err": 0.85
+   },
+   {
+    "store_id": "S050",
+    "city": "Mumbai",
+    "revenue": 2145278.709,
+    "pred": 1876735.56,
+    "pct_err": -0.125
+   },
+   {
+    "store_id": "S052",
+    "city": "Chennai",
+    "revenue": 1478748.231,
+    "pred": 1342031.936,
+    "pct_err": -0.092
+   },
+   {
+    "store_id": "S053",
+    "city": "Delhi",
+    "revenue": 1320946.584,
+    "pred": 1230919.497,
+    "pct_err": -0.068
+   }
+  ]
+ }
+}

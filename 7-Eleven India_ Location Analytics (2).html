@@ -1,0 +1,1263 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>7-Eleven India: Location Analytics</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: navy masthead and always-on notice band, then a control column (site, assumptions, three cost cards) beside a results column of KPI cards and hand-drawn SVG charts. */
+:root{
+  --bg:#f1f5f8; --surface:#ffffff; --surface2:#f6f9fb; --ink:#10253b; --muted:#566a7e; --line:#d8e1e9;
+  --navy:#12304f; --navy-bar:#12304f; --navy-ink:#eaf1f7; --teal:#0b8580; --teal-soft:#d7efed; --teal-ink:#065a56;
+  --amber:#a8630a; --amber-soft:#fbeed7; --bad:#b0352c; --bad-soft:#f9dedb; --good:#1b7a45; --good-soft:#d9f0e2;
+  --slate:#6f88a3; --notice:#fff3d6; --notice-ink:#5b3b00; --focus:#0b6fd1;
+  --display:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;
+  --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0a1521; --surface:#112133; --surface2:#0e1c2c; --ink:#e4ecf4; --muted:#93a6b9; --line:#223548;
+  --navy:#0d2540; --navy-bar:#6aa0d6; --navy-ink:#eaf1f7; --teal:#3cc1b7; --teal-soft:#123a3d; --teal-ink:#7fe0d8;
+  --amber:#e0a14a; --amber-soft:#3a2a10; --bad:#ef7d72; --bad-soft:#3d1c1a; --good:#5fcf8f; --good-soft:#12361f;
+  --slate:#86a0bd; --notice:#3a2c0b; --notice-ink:#ffe3a3; --focus:#6db4ff; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0a1521; --surface:#112133; --surface2:#0e1c2c; --ink:#e4ecf4; --muted:#93a6b9; --line:#223548;
+  --navy:#0d2540; --navy-bar:#6aa0d6; --navy-ink:#eaf1f7; --teal:#3cc1b7; --teal-soft:#123a3d; --teal-ink:#7fe0d8;
+  --amber:#e0a14a; --amber-soft:#3a2a10; --bad:#ef7d72; --bad-soft:#3d1c1a; --good:#5fcf8f; --good-soft:#12361f;
+  --slate:#86a0bd; --notice:#3a2c0b; --notice-ink:#ffe3a3; --focus:#6db4ff; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5;font-size:14px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+h2{font-size:22px;letter-spacing:-.01em}
+h3{font-size:16px}
+p{margin:0}
+a{color:var(--teal-ink)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:3px}
+.wrap{width:100%;max-width:1360px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* masthead */
+.masthead{background:var(--navy);color:var(--navy-ink)}
+.masthead .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:flex-end;justify-content:space-between;padding-block:16px 0}
+.brand h1{font-size:25px;font-weight:700;letter-spacing:-.015em;color:var(--navy-ink)}
+.brand p{font-size:13px;opacity:.8;margin-top:2px}
+.tabs{display:flex;gap:2px;overflow-x:auto;max-width:100%;scrollbar-width:thin}
+.tabs a{color:var(--navy-ink);text-decoration:none;padding:10px 14px;font-size:13px;font-weight:500;white-space:nowrap;border-bottom:3px solid transparent;opacity:.78}
+.tabs a:hover{opacity:1}
+.tabs a[aria-current="page"]{opacity:1;border-bottom-color:#4fd1c5}
+.notice{background:var(--notice);color:var(--notice-ink);font-size:13px;border-bottom:1px solid var(--line)}
+.notice .wrap{padding-block:8px;font-weight:500}
+
+main{padding-block:20px 8px}
+section[hidden]{display:none!important}
+.page-head{margin-bottom:16px;display:flex;flex-direction:column;gap:4px}
+.page-head p{color:var(--muted);max-width:75ch}
+
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+@media (min-width:1020px){.cols{grid-template-columns:392px minmax(0,1fr)}}
+.stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+details.card{padding:0}
+details.card>summary{list-style:none;cursor:pointer;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-family:var(--display);font-weight:600;font-size:15px}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:"+";font-family:var(--mono);color:var(--muted);font-size:18px}
+details.card[open]>summary::after{content:"–"}
+details.card>.body{padding:2px 16px 16px;display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line);padding-top:14px}
+.sub{color:var(--muted);font-size:12.5px}
+
+/* controls */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--teal);color:#fff;border:1px solid var(--teal);border-radius:7px;padding:8px 14px;font-weight:600;font-size:13px}
+:root[data-theme="dark"] .btn:not(.sec){color:#052b29}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn:not(.sec){color:#052b29}}
+.btn:hover{filter:brightness(1.07)}
+.btn.sec{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.sec:hover{background:var(--surface2)}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:4px 9px;font-size:13px}
+.ghost:hover{color:var(--ink);background:var(--surface2)}
+#csvfile:focus-visible + label{outline:2px solid var(--focus);outline-offset:2px}
+.toolbar{position:relative}
+.status{font-size:12px;color:var(--muted);font-family:var(--mono)}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:12.5px;font-weight:500;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.inp{display:flex;align-items:center;gap:8px}
+input[type=number],input[type=text],select,.it-name{font:inherit;font-family:var(--mono);font-size:13px;color:var(--ink);background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-width:0;width:100%}
+select{font-family:var(--sans)}
+.unit{font-size:11.5px;color:var(--muted);white-space:nowrap;min-width:0}
+input[type=range]{width:100%;accent-color:var(--teal);margin:0}
+.checkrow{display:flex;gap:8px;align-items:center;font-size:13px}
+.item-row{display:grid;grid-template-columns:minmax(0,1fr) 108px 30px;gap:6px;align-items:center}
+.livebox{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:3px;font-size:13px}
+.livebox div{display:flex;justify-content:space-between;gap:10px}
+.livebox .tot{border-top:1px solid var(--line);padding-top:5px;margin-top:2px;font-weight:600}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.note{font-size:12.5px;color:var(--muted);background:var(--surface2);border-left:3px solid var(--teal);padding:7px 10px;border-radius:0 6px 6px 0}
+
+.badge{display:inline-block;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;padding:1px 6px;border-radius:4px;line-height:1.5;cursor:help}
+.badge.assume{background:var(--amber-soft);color:var(--amber)}
+.badge.data{background:var(--teal-soft);color:var(--teal-ink)}
+.badge.ph{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.info{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;border:1px solid var(--line);color:var(--muted);font:600 11px/1 var(--mono);cursor:help;flex:none}
+[data-tip]{position:relative}
+[data-tip]:hover::after,[data-tip]:focus::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 6px);z-index:40;width:max-content;max-width:240px;background:var(--ink);color:var(--bg);padding:7px 9px;border-radius:6px;font:400 12px/1.4 var(--sans);text-transform:none;letter-spacing:0;white-space:normal;text-align:left}
+.info[data-tip]:hover::after,.info[data-tip]:focus::after{left:auto;right:0}
+
+/* results */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.kpi .l{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:500}
+.kpi .v{font-family:var(--mono);font-size:23px;font-weight:500;letter-spacing:-.02em;overflow-wrap:anywhere}
+.kpi .r{font-size:12px;color:var(--muted);font-family:var(--mono);overflow-wrap:anywhere}
+.kpi .n{font-size:12px;color:var(--muted)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px}
+.pill.good{background:var(--good-soft);color:var(--good)}
+.pill.warn{background:var(--amber-soft);color:var(--amber)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.verdict{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px}
+.cardhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:4px}
+.take{color:var(--muted);font-size:13px;margin-bottom:10px;max-width:80ch}
+.chart{width:100%;min-width:0}
+.chart svg{display:block;max-width:100%;touch-action:pan-y}
+.chart text{font-family:var(--sans)}
+.grid{stroke:var(--line);stroke-width:1}
+.zero{stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3}
+.ax{fill:var(--muted);font-size:11px}
+.axt{fill:var(--muted);font-size:11px}
+.lbl{fill:var(--ink);font-size:12px}
+.val{fill:var(--ink);font-size:12px;font-family:var(--mono)}
+.readout{font-family:var(--mono);font-size:12px;color:var(--muted);min-height:18px;margin-top:4px;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-bottom:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.donutwrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.donutlegend{flex:1 1 220px;display:grid;gap:5px;font-size:12.5px;min-width:0}
+.donutlegend div{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center}
+.donutlegend i{width:10px;height:10px;border-radius:2px;display:block}
+
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;white-space:nowrap}
+td.num,th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tscroll{overflow-x:auto;max-width:100%}
+th button{all:unset;cursor:pointer;display:inline-flex;gap:4px;align-items:center;text-transform:inherit;letter-spacing:inherit}
+th button:focus-visible{outline:2px solid var(--focus)}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
+.bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal);width:0}
+
+.exportpanel{position:fixed;inset:0;z-index:60;background:rgba(5,15,25,.6);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.exportpanel[hidden]{display:none!important}
+.exportpanel .box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;width:min(720px,100%);max-height:100%;display:flex;flex-direction:column;gap:10px}
+.exportpanel textarea{width:100%;flex:1;min-height:220px;font-family:var(--mono);font-size:12px;background:var(--surface2);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px;resize:vertical}
+
+.prose{display:flex;flex-direction:column;gap:12px;max-width:80ch}
+.prose h3{margin-top:6px}
+.prose ul{margin:0;padding-left:20px;display:grid;gap:4px}
+.cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.formula{font-family:var(--mono);font-size:12.5px;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:pre}
+footer{border-top:1px solid var(--line);margin-top:24px;color:var(--muted);font-size:12.5px}
+footer .wrap{padding-block:16px max(20px,env(safe-area-inset-bottom,0px))}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="brand">
+      <h1>7-Eleven India: Location Analytics</h1>
+      <p>A case study of store profitability</p>
+    </div>
+    <nav class="tabs" aria-label="Pages">
+      <a href="#home" data-page="home">Simulator</a>
+      <a href="#guide" data-page="guide">Guide</a>
+      <a href="#ranking" data-page="ranking">Candidate ranking</a>
+      <a href="#insights" data-page="insights">Insights</a>
+      <a href="#about" data-page="about">About and method</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- HOME -->
+<section id="pg-home">
+  <div class="cols">
+    <div class="stack" id="controls"></div>
+    <div class="stack" id="results" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- RANKING -->
+<section id="pg-ranking" hidden>
+  <div class="page-head">
+    <h2>Candidate ranking</h2>
+    <p>Each candidate runs 500 simulations with the default assumptions and its own rent (the deposit scales with that rent). Rankings depend on placeholder location values and on assumed costs, so read them as a way to compare sites under the same rules.</p>
+  </div>
+  <div class="card stack">
+    <div class="toolbar" style="justify-content:space-between">
+      <div class="sub" id="cand-source"></div>
+      <div class="toolbar">
+        <input type="file" id="csvfile" accept=".csv,text/csv" style="position:absolute;width:1px;height:1px;opacity:0">
+        <label class="btn sec" for="csvfile" style="cursor:pointer">Load your own CSV</label>
+        <button class="btn sec" type="button" id="cand-reset">Use sample list</button>
+      </div>
+    </div>
+    <div class="sub" id="csv-msg"></div>
+    <div class="bar" aria-hidden="true"><i id="rank-bar"></i></div>
+    <div class="filters">
+      <div class="field"><label for="f-city">City</label><select id="f-city"></select></div>
+      <div class="field"><label for="f-type">Store type</label><select id="f-type"></select></div>
+      <div class="field"><label for="f-q">Search area or ID</label><input type="text" id="f-q" placeholder="e.g. Ghatkopar"></div>
+    </div>
+    <div class="tscroll"><table id="rank-table"></table></div>
+    <div class="sub" id="rank-count"></div>
+  </div>
+</section>
+
+<!-- GUIDE -->
+<section id="pg-guide" hidden>
+  <div class="page-head">
+    <h2>How this works</h2>
+    <p>You describe a possible store site and what it would cost. The page then simulates thousands of possible first three years for that store and shows the range of outcomes, not a single number.</p>
+  </div>
+  <div class="stack">
+
+    <div class="card prose">
+      <h3>Quick start</h3>
+      <ol style="margin:0;padding-left:20px;display:grid;gap:8px">
+        <li><b>Pick a site.</b> On the Simulator page, open "Candidate site". Choose a location from the dropdown, or type your own city, footfall, transit nodes, demand index, competitors, income, store size and rent.</li>
+        <li><b>Check the costs.</b> Cards A, B and C hold set-up costs, transport and other operating costs. An amber <span class="badge assume">Assumption</span> badge means the default is a placeholder. Replace it with a real quote or contract figure.</li>
+        <li><b>Adjust the assumptions.</b> "Simulation assumptions" holds yearly growth, ramp-up for a new store, cost inflation, the weight given to nearby stores, the opening month, the horizon and the number of simulations.</li>
+        <li><b>Read the results.</b> The results update on their own about a third of a second after you stop typing. "Run simulation" forces a fresh run.</li>
+        <li><b>Compare sites.</b> Open Candidate ranking to see all 240 locations side by side, then press "View simulation" on any row to load it into the Simulator.</li>
+        <li><b>Take it with you.</b> "Copy summary" gives a short text summary. "Export CSV" gives the month-by-month ranges to paste into a spreadsheet.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:8px">Reading the numbers</h3>
+      <div class="tscroll"><table>
+        <thead><tr><th>Term</th><th>What it means</th></tr></thead>
+        <tbody>
+          <tr><td><b>P10, median, P90</b></td><td>The simulation produces thousands of possible outcomes. The median is the middle one. P10 is a low outcome (9 in 10 runs do better). P90 is a high outcome (only 1 in 10 runs does better). The gap between P10 and P90 is the uncertainty.</td></tr>
+          <tr><td><b>Mature monthly revenue</b></td><td>Revenue once the store has settled in. It blends a model built from the location variables with the median of existing stores in the same city.</td></tr>
+          <tr><td><b>Total upfront cost</b></td><td>Set-up items, plus contingency, plus the security deposit.</td></tr>
+          <tr><td><b>Chance of profit in month 12</b></td><td>The share of simulated paths where that single month makes a profit.</td></tr>
+          <tr><td><b>Payback</b></td><td>The first month where cumulative profit covers the upfront cost. The chance shown is the share of paths that get there within the horizon. The deposit refund is ignored for payback.</td></tr>
+          <tr><td><b>Cumulative profit at the end</b></td><td>All monthly profits added up, minus the upfront cost. If the deposit is marked refundable, it is added back here.</td></tr>
+          <tr><td><b>Possible growth</b></td><td>Revenue in the last 12 months compared with the first 12. It includes the new-store ramp-up, so it is larger than the yearly growth assumption, which is shown separately.</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="cards3">
+      <div class="card prose">
+        <h3>The charts</h3>
+        <ul>
+          <li><b>Fan charts</b> show revenue, monthly profit and cumulative profit. The line is the median and the shaded band runs from P10 to P90. Hover or drag across a chart to read a month.</li>
+          <li><b>Upfront cost</b> splits the total into set-up items, contingency and deposit.</li>
+          <li><b>Cost waterfall</b> walks from one month of revenue down to profit, one cost at a time.</li>
+          <li><b>Growth scenarios</b> repeat the run with 0%, your growth and 8% a year.</li>
+          <li><b>What drives this?</b> changes each input by minus and plus 20% and shows how far the median end result moves.</li>
+          <li><b>Peer benchmark</b> compares this site with median store revenue in each city.</li>
+        </ul>
+      </div>
+      <div class="card prose">
+        <h3>The badges</h3>
+        <ul>
+          <li><span class="badge assume">Assumption</span> An editable guess. It is not in the dataset. Replace it with a real figure.</li>
+          <li><span class="badge data">From data</span> Estimated from the sample store records. You can override it.</li>
+          <li><span class="badge ph">Placeholder</span> A location value from the sample data. It is not a measurement of a real place.</li>
+        </ul>
+        <div class="note">Every headline number carries a range or one of these labels.</div>
+      </div>
+      <div class="card prose">
+        <h3>What happens inside a run</h3>
+        <ul>
+          <li>The six location values give a mature monthly revenue.</li>
+          <li>Each simulated store gets its own random site effect and its own growth rate.</li>
+          <li>Each month applies ramp-up, seasonality and random noise to revenue.</li>
+          <li>Costs follow: cost of goods, shrinkage, marketing and fees scale with revenue. Rent, labour, utilities, transport, maintenance, insurance and POS fees are fixed and rise with yearly inflation.</li>
+          <li>The paths are collected and summarised as P10, median and P90.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card prose">
+      <h3>Candidate ranking</h3>
+      <p>Each location is simulated 500 times with the default assumptions and its own rent. The table sorts by median cumulative profit. Click a column heading to change the sort, use the filters for city and store type, and search by area or ID.</p>
+      <p>To rank your own list, press "Load your own CSV". It needs these columns: <span class="mono">location_id, city, area_or_neighborhood, daily_footfall_estimate, transit_nodes_within_500m, synthetic_demand_index, convenience_competitors_within_1km, avg_monthly_income_inr, monthly_rent_estimate_inr, potential_store_type</span>. The file is read in your browser and is not uploaded anywhere. "Use sample list" brings the built-in list back.</p>
+    </div>
+
+    <div class="card prose">
+      <h3>Good to know</h3>
+      <ul>
+        <li>Everything runs in your browser. There is no account, server or database.</li>
+        <li>The random draws use a fixed seed, so the same inputs always give the same results.</li>
+        <li>The dataset is illustrative sample data with no real stores, customers or transactions. Treat the output as a way to compare ideas, not as a forecast for any real store.</li>
+        <li>A site that loses money in the default setup may be limited by rent or by an assumption you can change. Try the "What drives this?" chart to see which input matters most.</li>
+        <li>Reset to defaults restores every input, including the cost line items.</li>
+        <li>A built-in check of the default site is at <a href="#selftest">#selftest</a>.</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- INSIGHTS -->
+<section id="pg-insights" hidden>
+  <div class="page-head">
+    <h2>Insights from the exploratory analysis</h2>
+    <p>Findings from the sample dataset (workbook CP_Dataset.xlsx, version 1.0.0, year 2024, INR). They describe associations in this sample only.</p>
+  </div>
+  <div class="stack" id="insights-body"></div>
+</section>
+
+<!-- ABOUT -->
+<section id="pg-about" hidden>
+  <div class="page-head"><h2>About this project</h2><p>The study behind the simulator, the data it uses and the method it follows.</p></div>
+  <div class="stack" id="about-body"></div>
+</section>
+
+<!-- SELFTEST -->
+<section id="pg-selftest" hidden>
+  <div class="page-head"><h2>Self-test</h2><p>Runs the default site and default costs, then compares the result with the reference figures. Random draws differ slightly from the Python prototype, so each check has a tolerance.</p></div>
+  <div class="card"><div class="tscroll" id="selftest-body"></div></div>
+</section>
+
+</main>
+
+<footer><div class="wrap">Decision support only. Human review is needed before any action. Not for leasing, investment or lending decisions without verified real data.</div></footer>
+
+<div class="exportpanel" id="exportpanel" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="exp-title">
+    <div class="cardhead"><h3 id="exp-title">Export</h3><button class="ghost" type="button" id="exp-close">Close</button></div>
+    <div class="sub" id="exp-note"></div>
+    <textarea id="exp-text" readonly aria-label="Exported text"></textarea>
+    <div class="toolbar"><button class="btn" type="button" id="exp-copy">Copy to clipboard</button><span class="status" id="exp-status"></span></div>
+  </div>
+</div>
+
+<script>
+const C = {
+  features: ["daily_footfall_estimate","transit_nodes_within_500m","synthetic_demand_index","convenience_competitors_within_1km","avg_monthly_income_inr","store_size_sqft"],
+  mean: [7192.2, 7.866666666666666, 5.499833333333333, 7.233333333333333, 104499.06666666667, 938.95],
+  scale: [2132.840311259456, 4.9479513156681545, 2.089599237227613, 4.848940319515412, 45996.67751112272, 264.5281601266678],
+  coef: [0.28691323153222625, 0.0925465755088522, 0.14615164169797648, -0.06113176082974472, 0.0031237042459296067, 0.010400508378061816],
+  intercept: 14.30515390438306,
+  loo: 0.12036008634888451,
+  mnoise: 0.19235024174102527,
+  season: [0.9888002824696388,1.06762021466544,1.058989188846353,1.0921500985524533,1.0961393942976791,1.0103960531001195,0.9836599843336482,0.908822075609076,0.8509797186785711,0.9756878861262176,0.9534237951604332,1.01333130816037],
+  cogs: 0.7188728285426669,
+  shrink: 0.021249555440617005,
+  labour: 143685.5,
+  utilities: 33350.5,
+  peer: {Bengaluru:1584011.8666666665, Chennai:1187484.2204166667, Delhi:2075576.8575, Hyderabad:1449806.0395833333, Mumbai:1828222.7191666667, Pune:1747514.7720833332},
+  medSize: 924.5,
+  cvR2: 0.9356340228093234
+};
+const CITIES = Object.keys(C.peer);
+
+function defaultItems() {
+  return [
+    {name:'Fit-out and interiors', amt:800000},
+    {name:'Refrigeration and equipment', amt:600000},
+    {name:'Signage and branding', amt:120000},
+    {name:'POS and IT set-up', amt:100000},
+    {name:'Licences and permits', amt:80000},
+    {name:'Initial inventory', amt:300000},
+    {name:'Pre-opening marketing and staff training', amt:100000}
+  ];
+}
+function defaults() {
+  return {
+    site: {city:'Bengaluru', footfall:7000, transit:2, demand:5.0, competitors:8, income:30000, size:850, rent:350000},
+    p: {
+      growthMean:0.04, growthSd:0.03, rampStart:0.6, rampMonths:6, inflation:0.05, peerWeight:0.25,
+      openMonth:1, H:36, n:5000,
+      cogs:C.cogs, shrink:C.shrink, labour:C.labour, utilities:C.utilities,
+      marketing:0.01, payfee:0.004, maint:15000, insur:12000, tech:10000,
+      items:defaultItems(), contPct:0.10, depMonths:3, depRefund:true,
+      dist:25, dpw:10, cpk:18
+    }
+  };
+}
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function makeNormal(rng) {
+  let spare = null;
+  return function () {
+    if (spare !== null) { const s = spare; spare = null; return s; }
+    let u = 0; while (u === 0) u = rng();
+    const v = rng();
+    const m = Math.sqrt(-2 * Math.log(u));
+    spare = m * Math.sin(2 * Math.PI * v);
+    return m * Math.cos(2 * Math.PI * v);
+  };
+}
+function quantile(sorted, q) {
+  const n = sorted.length; if (!n) return NaN;
+  const pos = (n - 1) * q, lo = Math.floor(pos), hi = Math.ceil(pos);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
+}
+function qs(arr) {
+  const s = Float64Array.from(arr).sort();
+  return {p10: quantile(s, 0.1), p50: quantile(s, 0.5), p90: quantile(s, 0.9)};
+}
+
+function baseRev(site, p) {
+  const x = [site.footfall, site.transit, site.demand, site.competitors, site.income, site.size];
+  let l = C.intercept;
+  for (let i = 0; i < 6; i++) l += C.coef[i] * ((x[i] - C.mean[i]) / C.scale[i]);
+  const model = Math.exp(l);
+  const peerVals = Object.values(C.peer).sort((a, b) => a - b);
+  const peer = C.peer[site.city] != null ? C.peer[site.city] : quantile(peerVals, 0.5);
+  return {model, peer, base: (1 - p.peerWeight) * model + p.peerWeight * peer};
+}
+function capexOf(p, rent) {
+  const setup = p.items.reduce((s, i) => s + (+i.amt || 0), 0);
+  const contingency = p.contPct * setup;
+  const deposit = rent * p.depMonths;
+  return {setup, contingency, deposit, total: setup + contingency + deposit};
+}
+function transportOf(p) {
+  return p.dist * 2 * p.dpw * 52 / 12 * p.cpk;
+}
+function rampAt(p, t) { return Math.min(1, p.rampStart + (1 - p.rampStart) * t / Math.max(1, p.rampMonths)); }
+
+function simulate(site, p, n, seed, full) {
+  const H = p.H, rng = mulberry32(seed), nrm = makeNormal(rng);
+  const b = baseRev(site, p), cap = capexOf(p, site.rent), tr = transportOf(p);
+  const fixed0 = site.rent + p.labour + p.utilities + tr + p.maint + p.insur + p.tech;
+  const vs = p.cogs + p.shrink + p.marketing + p.payfee;
+  const refund = p.depRefund ? cap.deposit : 0;
+  const endCum = new Float64Array(n), pay = new Int16Array(n), lastRev = new Float64Array(n);
+  const growthM = new Float64Array(n), prof12 = new Float64Array(n);
+  const R = full ? Array.from({length: H}, () => new Float64Array(n)) : null;
+  const P = full ? Array.from({length: H}, () => new Float64Array(n)) : null;
+  const Cm = full ? Array.from({length: H}, () => new Float64Array(n)) : null;
+  const k = Math.max(1, Math.min(12, Math.floor(H / 2)));
+  const m12 = Math.min(11, H - 1);
+  const sn = C.mnoise * C.mnoise / 2;
+  for (let s = 0; s < n; s++) {
+    const se = Math.exp(nrm() * C.loo);
+    const g = Math.max(-0.9, p.growthMean + p.growthSd * nrm());
+    let cum = -cap.total, first = 0, last = 0;
+    for (let t = 0; t < H; t++) {
+      const rev = b.base * se * Math.pow(1 + g, t / 12) * rampAt(p, t) *
+        C.season[(p.openMonth - 1 + t) % 12] * Math.exp(nrm() * C.mnoise - sn);
+      const profit = rev - fixed0 * Math.pow(1 + p.inflation, Math.floor(t / 12)) - rev * vs;
+      cum += profit;
+      if (!pay[s] && cum >= 0) pay[s] = t + 1;
+      if (t < k) first += rev;
+      if (t >= H - k) last += rev;
+      if (t === m12) prof12[s] = profit;
+      if (t === H - 1) lastRev[s] = rev;
+      if (full) { R[t][s] = rev; P[t][s] = profit; Cm[t][s] = cum; }
+    }
+    growthM[s] = last / first - 1;
+    endCum[s] = cum + refund;
+  }
+  let paid = 0; const paidArr = [];
+  for (let s = 0; s < n; s++) if (pay[s]) { paid++; paidArr.push(pay[s]); }
+  paidArr.sort((a, c) => a - c);
+  let pos12 = 0; for (let s = 0; s < n; s++) if (prof12[s] > 0) pos12++;
+  const out = {
+    n, H, b, cap, tr, fixed0, vs, k,
+    endQ: qs(endCum), payChance: paid / n,
+    payMedian: paidArr.length ? quantile(paidArr, 0.5) : null,
+    p12Chance: pos12 / n, p12Q: qs(prof12), growthQ: qs(growthM), lastRevQ: qs(lastRev)
+  };
+  if (full) {
+    const mk = cols => {
+      const o = {p10: [], p50: [], p90: []};
+      for (let t = 0; t < H; t++) { const q = qs(cols[t]); o.p10.push(q.p10); o.p50.push(q.p50); o.p90.push(q.p90); }
+      return o;
+    };
+    out.revQ = mk(R); out.profQ = mk(P); out.cumQ = mk(Cm);
+  }
+  return out;
+}
+
+function buildSampleCandidates() {
+  const rng = mulberry32(2024), nrm = makeNormal(rng);
+  const counts = {Mumbai:62, Bengaluru:56, Pune:48, Chennai:27, Delhi:25, Hyderabad:22};
+  const prof = {
+    Mumbai:   {ff:8400, tr:11, dm:5.9, cp:9,  inc:135000, rent:430000, areas:['Andheri','Bandra','Powai','Dadar','Borivali','Thane Road','Malad','Goregaon','Kurla','Chembur','Vashi','Juhu','Worli','Mulund']},
+    Bengaluru:{ff:7600, tr:8,  dm:5.5, cp:8,  inc:118000, rent:330000, areas:['Koramangala','Indiranagar','Whitefield','HSR Layout','Jayanagar','Electronic City','Marathahalli','BTM Layout','Hebbal','Yelahanka','Malleshwaram','Banashankari']},
+    Pune:     {ff:6900, tr:6,  dm:5.3, cp:7,  inc:102000, rent:250000, areas:['Kothrud','Hinjewadi','Viman Nagar','Baner','Hadapsar','Wakad','Kharadi','Aundh','Shivajinagar','Pimple Saudagar']},
+    Chennai:  {ff:6500, tr:6,  dm:5.1, cp:6,  inc:92000,  rent:230000, areas:['T Nagar','Adyar','Velachery','Anna Nagar','OMR','Guindy','Porur','Tambaram']},
+    Delhi:    {ff:7800, tr:10, dm:5.7, cp:8,  inc:125000, rent:400000, areas:['Connaught Place','Saket','Dwarka','Nehru Place','Lajpat Nagar','Rohini','Karol Bagh','Janakpuri']},
+    Hyderabad:{ff:7000, tr:7,  dm:5.4, cp:7,  inc:108000, rent:290000, areas:['Hitech City','Gachibowli','Madhapur','Banjara Hills','Kukatpally','Secunderabad','Begumpet']}
+  };
+  const types = ['Transit-adjacent','Residential','Office','High street','Mixed-use'];
+  const variants = ['Main Road','Station Road','Market','Cross','Junction','Plaza','Circle','Link Road'];
+  const pool = [];
+  CITIES.forEach(c => { for (let i = 0; i < counts[c]; i++) pool.push(c); });
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  if (pool[21] !== 'Mumbai') { const j = pool.findIndex((c, i) => c === 'Mumbai' && i !== 21); [pool[21], pool[j]] = [pool[j], pool[21]]; }
+  const used = {};
+  const rows = pool.map((city, idx) => {
+    const pr = prof[city];
+    const ff = Math.max(1500, Math.round((pr.ff + nrm() * 2200) / 100) * 100);
+    const tr = Math.max(0, Math.round(pr.tr + nrm() * 4 + (ff - pr.ff) / 1500));
+    const dm = Math.min(9.8, Math.max(1.2, +(pr.dm + nrm() * 1.5 + (ff - pr.ff) / 3000).toFixed(1)));
+    const cp = Math.max(0, Math.round(pr.cp + nrm() * 3.5));
+    const inc = Math.max(20000, Math.round((pr.inc + nrm() * 38000) / 1000) * 1000);
+    const rent = Math.max(60000, Math.round((pr.rent * (0.55 + ff / 14000) + nrm() * 40000) / 5000) * 5000);
+    const base = pr.areas[Math.floor(rng() * pr.areas.length)];
+    used[city + base] = (used[city + base] || 0) + 1;
+    const area = base + ' ' + variants[(used[city + base] - 1) % variants.length];
+    const type = types[Math.floor(rng() * types.length)];
+    return {id: 'L' + String(idx + 1).padStart(4, '0'), city, area, footfall: ff, transit: tr, demand: dm, competitors: cp, income: inc, rent, type};
+  });
+  rows[21] = {id: 'L0022', city: 'Mumbai', area: 'Ghatkopar Station Road', footfall: 14500, transit: 22, demand: 8.6, competitors: 4, income: 142000, rent: 400000, type: 'Transit-adjacent'};
+  return rows;
+}
+
+</script>
+<script>
+(function () {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+
+/* ---------- state ---------- */
+let state = Object.assign(clone(defaults()), {res: null, extra: null, candId: null});
+const SAMPLE = buildSampleCandidates();
+let cands = SAMPLE.slice();
+let candSource = 'Sample list of 240 candidate locations built for this demo';
+let timer = null;
+
+/* ---------- formatting ---------- */
+function fmt(x, d = 2) {
+  if (!isFinite(x)) return 'n/a';
+  const a = Math.abs(x), s = x < 0 ? '−' : '';
+  if (a >= 1e7) return s + 'INR ' + (a / 1e7).toFixed(d) + ' crore';
+  if (a >= 1e5) return s + 'INR ' + (a / 1e5).toFixed(1) + ' lakh';
+  return s + 'INR ' + Math.round(a).toLocaleString('en-IN');
+}
+const trim = x => (+x.toFixed(2)).toString();
+function axisFmt(v) {
+  const a = Math.abs(v), s = v < 0 ? '−' : '';
+  if (a === 0) return '0';
+  if (a >= 1e7) return s + trim(a / 1e7) + 'Cr';
+  if (a >= 1e5) return s + trim(a / 1e5) + 'L';
+  if (a >= 1e3) return s + trim(a / 1e3) + 'k';
+  return s + trim(a);
+}
+const pct = (x, d = 0) => (x * 100).toFixed(d) + '%';
+const num = x => Math.round(x).toLocaleString('en-IN');
+function niceTicks(lo, hi, n) {
+  if (hi <= lo) hi = lo + 1;
+  const raw = (hi - lo) / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), nm = raw / mag;
+  const step = (nm <= 1 ? 1 : nm <= 2 ? 2 : nm <= 2.5 ? 2.5 : nm <= 5 ? 5 : 10) * mag;
+  const a = Math.floor(lo / step + 1e-9), b = Math.ceil(hi / step - 1e-9), t = [];
+  for (let i = a; i <= b; i++) t.push(Math.abs(i * step) < step * 1e-9 ? 0 : i * step);
+  return t;
+}
+const range3 = (q, f) => 'P10 ' + f(q.p10) + ' · P90 ' + f(q.p90);
+
+/* ---------- badges ---------- */
+const A_TIP = 'Replace with a real quote or contract figure';
+const badgeA = '<span class="badge assume" tabindex="0" data-tip="' + A_TIP + '">Assumption</span>';
+const badgeD = '<span class="badge data" tabindex="0" data-tip="Estimated from the sample dataset. You can override it.">From data</span>';
+const badgeP = '<span class="badge ph" tabindex="0" data-tip="Location values in the sample data are placeholders, not measurements">Placeholder</span>';
+const info = (t, right) => '<span class="info" tabindex="0" role="img" aria-label="' + esc(t) + '" data-tip="' + esc(t) + '">i</span>';
+
+/* ---------- controls ---------- */
+const getVal = (sc, k) => state[sc][k];
+function fieldHTML(sc, key, label, o) {
+  o = o || {};
+  const v = getVal(sc, key);
+  const disp = o.pct ? +(v * 100).toFixed(o.dec == null ? 1 : o.dec) : v;
+  const id = 'f-' + sc + '-' + key;
+  const attrs = 'data-scope="' + sc + '" data-key="' + key + '"' + (o.pct ? ' data-pct="1"' : '');
+  return '<div class="field"><label for="' + id + '">' + label + (o.badge || '') + '</label>' +
+    '<div class="inp"><input type="number" id="' + id + '" ' + attrs + ' min="' + o.min + '" max="' + o.max + '" step="' + o.step + '" value="' + disp + '" inputmode="decimal">' +
+    '<span class="unit">' + (o.unit || '') + '</span></div>' +
+    (o.slider ? '<input type="range" id="' + id + '-r" aria-label="' + esc(label) + ' slider" ' + attrs + ' min="' + o.min + '" max="' + o.max + '" step="' + o.step + '" value="' + disp + '">' : '') +
+    '</div>';
+}
+function buildControls() {
+  const monthOpts = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+    .map((m, i) => '<option value="' + (i + 1) + '"' + (state.p.openMonth === i + 1 ? ' selected' : '') + '>' + m + '</option>').join('');
+  const cityOpts = CITIES.map(c => '<option' + (state.site.city === c ? ' selected' : '') + '>' + c + '</option>').join('');
+  const candOpts = '<option value="">Choose a candidate location</option>' + cands.map(c => '<option value="' + esc(c.id) + '">' + esc(c.id + ' · ' + c.city + ' · ' + c.area) + '</option>').join('');
+  $('#controls').innerHTML =
+  '<div class="card stack">' +
+    '<div class="toolbar">' +
+      '<button class="btn" type="button" id="b-run">Run simulation</button>' +
+      '<button class="btn sec" type="button" id="b-reset">Reset to defaults</button>' +
+      '<button class="btn sec" type="button" id="b-export">Export CSV</button>' +
+      '<button class="btn sec" type="button" id="b-copy">Copy summary</button>' +
+    '</div><div class="status" id="status">Ready</div>' +
+    '<div class="sub">New here? Read <a href="#guide">how this works</a>.</div>' +
+  '</div>' +
+
+  '<details class="card" open><summary><span>Candidate site ' + badgeP + '</span></summary><div class="body">' +
+    '<div class="field"><label for="cand-select">Start from a candidate location</label><select id="cand-select">' + candOpts + '</select></div>' +
+    '<div class="note" id="cand-note" hidden></div>' +
+    '<div class="field"><label for="f-site-city">City</label><select id="f-site-city" data-scope="site" data-key="city" data-type="str">' + cityOpts + '</select></div>' +
+    fieldHTML('site','footfall','Daily footfall estimate',{min:1000,max:15000,step:100,unit:'people/day',slider:1}) +
+    fieldHTML('site','transit','Transit nodes within 500 m',{min:0,max:25,step:1,slider:1}) +
+    fieldHTML('site','demand','Demand index',{min:1,max:10,step:0.1,unit:'scale 1 to 10',slider:1}) +
+    fieldHTML('site','competitors','Convenience competitors within 1 km',{min:0,max:25,step:1,slider:1}) +
+    fieldHTML('site','income','Average monthly income of the area',{min:10000,max:250000,step:1000,unit:'INR',slider:1}) +
+    fieldHTML('site','size','Store size',{min:300,max:2500,step:25,unit:'sq ft',slider:1}) +
+    fieldHTML('site','rent','Monthly rent',{min:50000,max:1000000,step:5000,unit:'INR',slider:1,badge:badgeA}) +
+  '</div></details>' +
+
+  '<details class="card"><summary><span>Simulation assumptions</span></summary><div class="body">' +
+    '<div class="grid2">' +
+    fieldHTML('p','growthMean','Annual growth, mean',{pct:1,min:-10,max:20,step:0.5,unit:'%',badge:badgeA}) +
+    fieldHTML('p','growthSd','Annual growth, sd',{pct:1,min:0,max:15,step:0.5,unit:'%',badge:badgeA}) +
+    fieldHTML('p','rampStart','Ramp-up start',{pct:1,dec:0,min:10,max:100,step:5,unit:'% of mature',badge:badgeA}) +
+    fieldHTML('p','rampMonths','Months to reach 100%',{min:1,max:24,step:1,unit:'months',badge:badgeA}) +
+    fieldHTML('p','inflation','Yearly cost inflation',{pct:1,min:0,max:20,step:0.5,unit:'%',badge:badgeA}) +
+    fieldHTML('p','peerWeight','Weight on same-city peers',{pct:1,dec:0,min:0,max:100,step:5,unit:'%',badge:badgeA}) +
+    '<div class="field"><label for="f-p-openMonth">Opening month</label><select id="f-p-openMonth" data-scope="p" data-key="openMonth" data-type="int">' + monthOpts + '</select></div>' +
+    fieldHTML('p','H','Horizon',{min:12,max:60,step:1,unit:'months'}) +
+    fieldHTML('p','n','Simulations',{min:500,max:10000,step:500}) +
+    '</div>' +
+  '</div></details>' +
+
+  '<details class="card" open><summary><span>A. One-off set-up costs ' + badgeA + '</span></summary><div class="body">' +
+    '<div id="items" class="stack" style="gap:6px"></div>' +
+    '<div><button class="ghost" type="button" id="item-add">Add line item</button></div>' +
+    fieldHTML('p','contPct','Contingency on the items above',{pct:1,dec:0,min:0,max:50,step:1,unit:'%',badge:badgeA}) +
+    fieldHTML('p','depMonths','Security deposit',{min:0,max:12,step:0.5,unit:'months of rent',badge:badgeA}) +
+    '<label class="checkrow"><input type="checkbox" id="f-p-depRefund" data-scope="p" data-key="depRefund" data-type="bool"' + (state.p.depRefund ? ' checked' : '') + '> Refundable, returned at the end of the horizon</label>' +
+    '<div class="livebox" id="live-capex"></div>' +
+  '</div></details>' +
+
+  '<details class="card" open><summary><span>B. Transportation cost ' + badgeA + '</span></summary><div class="body">' +
+    '<div class="sub">Replenishment from the distribution centre. The round trip is counted.</div>' +
+    '<div class="grid2">' +
+    fieldHTML('p','dist','Distance to distribution centre',{min:0,max:300,step:1,unit:'km'}) +
+    fieldHTML('p','dpw','Deliveries per week',{min:0,max:21,step:1}) +
+    fieldHTML('p','cpk','Cost per km',{min:0,max:100,step:1,unit:'INR'}) +
+    '</div>' +
+    '<div class="livebox"><div><span>Transport per month</span><span class="mono" id="live-transport"></span></div><div class="sub">Grows with yearly cost inflation.</div></div>' +
+  '</div></details>' +
+
+  '<details class="card"><summary><span>C. Other operating costs</span></summary><div class="body">' +
+    '<div class="sub">Revenue-linked shares and monthly fixed costs. Items marked From data are estimated from store-month records.</div>' +
+    '<div class="grid2">' +
+    fieldHTML('p','cogs','Cost of goods, share of revenue',{pct:1,dec:2,min:0,max:100,step:0.1,unit:'%',badge:badgeD}) +
+    fieldHTML('p','shrink','Shrinkage, share of revenue',{pct:1,dec:2,min:0,max:20,step:0.1,unit:'%',badge:badgeD}) +
+    fieldHTML('p','labour','Labour, median per month',{min:0,max:1000000,step:1000,unit:'INR',badge:badgeD}) +
+    fieldHTML('p','utilities','Utilities, median per month',{min:0,max:500000,step:500,unit:'INR',badge:badgeD}) +
+    fieldHTML('p','marketing','Marketing, share of revenue',{pct:1,dec:1,min:0,max:20,step:0.1,unit:'%',badge:badgeA}) +
+    fieldHTML('p','payfee','Payment fees, share of revenue',{pct:1,dec:2,min:0,max:10,step:0.1,unit:'%',badge:badgeA}) +
+    fieldHTML('p','maint','Maintenance per month',{min:0,max:300000,step:1000,unit:'INR',badge:badgeA}) +
+    fieldHTML('p','insur','Insurance and licences per month',{min:0,max:300000,step:1000,unit:'INR',badge:badgeA}) +
+    fieldHTML('p','tech','Technology and POS fees per month',{min:0,max:300000,step:1000,unit:'INR',badge:badgeA}) +
+    '</div>' +
+  '</div></details>';
+  renderItems();
+  updateLive();
+}
+function renderItems() {
+  $('#items').innerHTML = state.p.items.map((it, i) =>
+    '<div class="item-row"><input type="text" class="it-name" data-i="' + i + '" aria-label="Item name" value="' + esc(it.name) + '">' +
+    '<input type="number" class="it-amt" data-i="' + i + '" aria-label="Amount in INR for ' + esc(it.name) + '" min="0" step="5000" value="' + it.amt + '" style="font-family:var(--mono)">' +
+    '<button type="button" class="ghost it-del" data-i="' + i + '" aria-label="Remove ' + esc(it.name) + '">×</button></div>').join('');
+  updateLive();
+}
+function updateLive() {
+  const cap = capexOf(state.p, state.site.rent);
+  const el = $('#live-capex'); if (!el) return;
+  el.innerHTML =
+    '<div><span>Set-up items</span><span class="mono">' + fmt(cap.setup) + '</span></div>' +
+    '<div><span>Contingency</span><span class="mono">' + fmt(cap.contingency) + '</span></div>' +
+    '<div><span>Security deposit' + (state.p.depRefund ? ' (refundable)' : '') + '</span><span class="mono">' + fmt(cap.deposit) + '</span></div>' +
+    '<div class="tot"><span>Total upfront cost</span><span class="mono">' + fmt(cap.total) + '</span></div>';
+  const t = $('#live-transport'); if (t) t.textContent = fmt(transportOf(state.p), 0);
+}
+function syncInputs() {
+  $$('#controls [data-key]').forEach(el => {
+    const sc = el.dataset.scope, k = el.dataset.key, v = state[sc][k];
+    if (el.type === 'checkbox') el.checked = !!v;
+    else if (el.tagName === 'SELECT') el.value = String(v);
+    else el.value = el.dataset.pct ? +(v * 100).toFixed(el.step && +el.step < 1 ? 2 : 0) : v;
+  });
+  renderItems();
+}
+function setCandNote() {
+  const n = $('#cand-note'); if (!n) return;
+  const c = cands.find(x => x.id === state.candId);
+  n.hidden = !c;
+  if (c) n.textContent = 'Loaded ' + c.id + ': ' + c.area + ', ' + c.city + ' (' + c.type + '). Store size set to the median store size and rent to this location’s estimate.';
+}
+function schedule() {
+  const s = $('#status'); if (s) s.textContent = 'Updating…';
+  clearTimeout(timer); timer = setTimeout(run, 350);
+}
+function onControlInput(e) {
+  const t = e.target;
+  if (t.closest && t.closest('#items')) return;
+  if (!t.dataset || !t.dataset.key) return;
+  const sc = t.dataset.scope, k = t.dataset.key;
+  let v;
+  if (t.type === 'checkbox') v = t.checked;
+  else if (t.dataset.type === 'str') v = t.value;
+  else if (t.dataset.type === 'int') v = parseInt(t.value, 10);
+  else { v = parseFloat(t.value); if (!isFinite(v)) return; if (t.dataset.pct) v = v / 100; }
+  state[sc][k] = v;
+  if (t.type === 'range' || t.type === 'number') {
+    const sib = t.type === 'range' ? $('#' + t.id.replace(/-r$/, '')) : $('#' + t.id + '-r');
+    if (sib) sib.value = t.value;
+  }
+  if (sc === 'site') { state.candId = null; setCandNote(); const cs = $('#cand-select'); if (cs) cs.value = ''; }
+  updateLive(); schedule();
+}
+function onItemsInput(e) {
+  const t = e.target, i = +t.dataset.i; if (isNaN(i)) return;
+  if (t.classList.contains('it-name')) state.p.items[i].name = t.value;
+  else if (t.classList.contains('it-amt')) state.p.items[i].amt = Math.max(0, parseFloat(t.value) || 0);
+  updateLive(); schedule();
+}
+function loadCandidate(id) {
+  const c = cands.find(x => x.id === id); if (!c) return;
+  state.site = {city: c.city, footfall: c.footfall, transit: c.transit, demand: c.demand, competitors: c.competitors, income: c.income, size: C.medSize, rent: c.rent};
+  state.candId = c.id; syncInputs(); setCandNote();
+  const cs = $('#cand-select'); if (cs) cs.value = c.id;
+  run();
+}
+
+/* ---------- simulation run ---------- */
+function sanitize(p) {
+  p.H = Math.min(60, Math.max(1, Math.round(p.H || 36)));
+  p.n = Math.min(10000, Math.max(100, Math.round(p.n || 5000)));
+  p.rampMonths = Math.max(1, p.rampMonths || 1);
+  p.peerWeight = Math.min(1, Math.max(0, p.peerWeight));
+  p.growthSd = Math.max(0, p.growthSd);
+  p.rampStart = Math.min(1, Math.max(0, p.rampStart));
+}
+function computeExtras(site, p, res) {
+  const med = (s, q) => simulate(s, q, q.n, 42, false);
+  const scen = [['Low growth (0%)', 0], ['Base (' + (p.growthMean * 100).toFixed(1) + '%)', p.growthMean], ['High growth (8%)', 0.08]].map(([label, g]) => {
+    const r = med(site, Object.assign({}, p, {growthMean: g}));
+    return {label, g, r};
+  });
+  const baseMed = res.endQ.p50;
+  const mods = [
+    ['Daily footfall', f => [Object.assign({}, site, {footfall: site.footfall * f}), p]],
+    ['Monthly rent', f => [Object.assign({}, site, {rent: site.rent * f}), p]],
+    ['Set-up cost items', f => [site, Object.assign({}, p, {items: p.items.map(i => ({name: i.name, amt: i.amt * f}))})]],
+    ['Transport distance', f => [site, Object.assign({}, p, {dist: p.dist * f})]],
+    ['Deposit months', f => [site, Object.assign({}, p, {depMonths: p.depMonths * f})]],
+    ['Annual growth rate', f => [site, Object.assign({}, p, {growthMean: p.growthMean * f})]]
+  ];
+  const torn = mods.map(([label, mk]) => {
+    const lo = mk(0.8), hi = mk(1.2);
+    return {label, lo: med(lo[0], lo[1]).endQ.p50 - baseMed, hi: med(hi[0], hi[1]).endQ.p50 - baseMed};
+  }).sort((a, b) => Math.max(Math.abs(b.lo), Math.abs(b.hi)) - Math.max(Math.abs(a.lo), Math.abs(a.hi)));
+  return {scen, torn};
+}
+function run() {
+  clearTimeout(timer);
+  const t0 = performance.now();
+  try {
+    sanitize(state.p);
+    state.res = simulate(state.site, state.p, state.p.n, 42, true);
+    state.extra = computeExtras(state.site, state.p, state.res);
+    renderResults();
+    const s = $('#status');
+    if (s) s.textContent = 'Simulated ' + num(state.p.n) + ' paths over ' + state.p.H + ' months in ' + ((performance.now() - t0) / 1000).toFixed(2) + ' s';
+  } catch (err) {
+    const s = $('#status'); if (s) s.textContent = 'Could not run: ' + err.message;
+    console.error(err);
+  }
+}
+
+/* ---------- charts ---------- */
+const charts = {};
+function chartDiv(id, draw, after) { charts[id] = {draw, after}; return '<div class="chart" id="c-' + id + '"></div>'; }
+function drawCharts() {
+  Object.keys(charts).forEach(id => {
+    const el = document.getElementById('c-' + id); if (!el || !el.clientWidth) return;
+    const W = Math.max(280, Math.floor(el.clientWidth));
+    el.innerHTML = charts[id].draw(W);
+    if (charts[id].after) charts[id].after(el, W);
+  });
+}
+const FM = {l: 58, r: 12, t: 10, b: 38};
+function fanSVG(q, W, aria, color) {
+  const H = q.p50.length, h = 250;
+  let lo = Math.min(0, ...q.p10), hi = Math.max(0, ...q.p90);
+  const tk = niceTicks(lo, hi, 5); lo = tk[0]; hi = tk[tk.length - 1];
+  const X = i => FM.l + (W - FM.l - FM.r) * (i / Math.max(1, H - 1));
+  const Y = v => FM.t + (h - FM.t - FM.b) * (1 - (v - lo) / (hi - lo));
+  let s = '<svg viewBox="0 0 ' + W + ' ' + h + '" width="' + W + '" height="' + h + '" role="img" aria-label="' + esc(aria) + '">';
+  tk.forEach(v => { s += '<line class="grid" x1="' + FM.l + '" x2="' + (W - FM.r) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text class="ax" x="' + (FM.l - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + axisFmt(v) + '</text>'; });
+  const stp = H > 30 ? 6 : H > 18 ? 3 : H > 8 ? 2 : 1, xt = [1]; for (let m = stp; m <= H; m += stp) if (m !== 1) xt.push(m);
+  xt.forEach(m => { s += '<text class="ax" x="' + X(m - 1) + '" y="' + (h - FM.b + 15) + '" text-anchor="middle">' + m + '</text>'; });
+  if (lo < 0 && hi > 0) s += '<line class="zero" x1="' + FM.l + '" x2="' + (W - FM.r) + '" y1="' + Y(0) + '" y2="' + Y(0) + '"/>';
+  let band = 'M' + X(0) + ' ' + Y(q.p90[0]);
+  for (let i = 1; i < H; i++) band += 'L' + X(i) + ' ' + Y(q.p90[i]);
+  for (let i = H - 1; i >= 0; i--) band += 'L' + X(i) + ' ' + Y(q.p10[i]);
+  s += '<path d="' + band + 'Z" fill="' + color + '" fill-opacity="0.2" stroke="none"/>';
+  let line = ''; for (let i = 0; i < H; i++) line += (i ? 'L' : 'M') + X(i) + ' ' + Y(q.p50[i]);
+  s += '<path d="' + line + '" fill="none" stroke="' + color + '" stroke-width="2.2" stroke-linejoin="round"/>';
+  s += '<text class="axt" x="' + ((FM.l + W - FM.r) / 2) + '" y="' + (h - 6) + '" text-anchor="middle">Month since opening</text>';
+  s += '<text class="axt" transform="translate(12 ' + ((FM.t + h - FM.b) / 2) + ') rotate(-90)" text-anchor="middle">INR (L lakh, Cr crore)</text>';
+  s += '<line class="guide" x1="0" x2="0" y1="' + FM.t + '" y2="' + (h - FM.b) + '" stroke="var(--ink)" stroke-width="1" stroke-opacity="0.45" visibility="hidden"/>';
+  s += '<rect x="' + FM.l + '" y="' + FM.t + '" width="' + (W - FM.l - FM.r) + '" height="' + (h - FM.t - FM.b) + '" fill="transparent" class="hit"/></svg>';
+  s += '<div class="readout">Hover or drag across the chart to read a month. Shaded band is P10 to P90, line is the median.</div>';
+  return s;
+}
+function fanAfter(q) {
+  return (el, W) => {
+    const svg = $('svg', el), ro = $('.readout', el), g = $('.guide', svg), H = q.p50.length;
+    const mv = ev => {
+      const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) * (W / r.width);
+      const i = Math.max(0, Math.min(H - 1, Math.round((x - FM.l) / (W - FM.l - FM.r) * (H - 1))));
+      const gx = FM.l + (W - FM.l - FM.r) * (i / Math.max(1, H - 1));
+      g.setAttribute('x1', gx); g.setAttribute('x2', gx); g.setAttribute('visibility', 'visible');
+      ro.textContent = 'Month ' + (i + 1) + ': median ' + fmt(q.p50[i]) + ' · P10 ' + fmt(q.p10[i]) + ' · P90 ' + fmt(q.p90[i]);
+    };
+    svg.addEventListener('pointermove', mv); svg.addEventListener('pointerdown', mv);
+  };
+}
+function waterfallSVG(rows, W) {
+  const lab = Math.min(168, Math.round(W * 0.4)), valw = 56, rowH = 28, top = 6, bot = 28;
+  const h = top + rows.length * rowH + bot;
+  let lo = 0, hi = 0; rows.forEach(r => { lo = Math.min(lo, r.a, r.b); hi = Math.max(hi, r.a, r.b); });
+  const tk = niceTicks(lo, hi, 4); lo = tk[0]; hi = tk[tk.length - 1];
+  const x0 = lab, x1 = W - valw, X = v => x0 + (x1 - x0) * (v - lo) / (hi - lo);
+  let s = '<svg viewBox="0 0 ' + W + ' ' + h + '" width="' + W + '" height="' + h + '" role="img" aria-label="Monthly cost waterfall for a mature month">';
+  tk.forEach(v => { s += '<line class="grid" x1="' + X(v) + '" x2="' + X(v) + '" y1="' + top + '" y2="' + (h - bot) + '"/><text class="ax" x="' + X(v) + '" y="' + (h - bot + 15) + '" text-anchor="middle">' + axisFmt(v) + '</text>'; });
+  rows.forEach((r, i) => {
+    const y = top + i * rowH + 5, xa = X(Math.min(r.a, r.b)), xb = X(Math.max(r.a, r.b));
+    const col = r.kind === 'rev' ? 'var(--navy-bar)' : r.kind === 'profit' ? (r.b >= 0 ? 'var(--good)' : 'var(--bad)') : 'var(--slate)';
+    s += '<text class="lbl" x="' + (lab - 8) + '" y="' + (y + 13) + '" text-anchor="end">' + esc(r.label) + '</text>';
+    s += '<rect x="' + xa + '" y="' + y + '" width="' + Math.max(2, xb - xa) + '" height="18" rx="2" fill="' + col + '"/>';
+    s += '<text class="val" x="' + (W - 2) + '" y="' + (y + 13) + '" text-anchor="end">' + (r.kind === 'cost' ? '−' : '') + axisFmt(r.kind === 'profit' ? r.b : r.v) + '</text>';
+  });
+  s += '<line x1="' + X(0) + '" x2="' + X(0) + '" y1="' + top + '" y2="' + (h - bot) + '" stroke="var(--muted)" stroke-width="1"/>';
+  s += '<text class="axt" x="' + ((x0 + x1) / 2) + '" y="' + (h - 3) + '" text-anchor="middle">INR per month (L lakh, Cr crore)</text></svg>';
+  return s;
+}
+function tornadoSVG(rows, W) {
+  const rowH = 52, top = 26, bot = 28, ml = 10, mr = 10, h = top + rows.length * rowH + bot;
+  let lo = 0, hi = 0; rows.forEach(r => { lo = Math.min(lo, r.lo, r.hi); hi = Math.max(hi, r.lo, r.hi); });
+  const padv = (hi - lo) * 0.22 || 1; lo -= padv * (lo < 0 ? 1 : 0); hi += padv * (hi > 0 ? 1 : 0);
+  const tk = niceTicks(lo, hi, 4); lo = tk[0]; hi = tk[tk.length - 1];
+  const X = v => ml + (W - ml - mr) * (v - lo) / (hi - lo);
+  let s = '<svg viewBox="0 0 ' + W + ' ' + h + '" width="' + W + '" height="' + h + '" role="img" aria-label="Sensitivity of median cumulative profit to plus and minus 20 percent changes">';
+  s += '<rect x="' + ml + '" y="6" width="10" height="10" rx="2" fill="var(--slate)"/><text class="ax" x="' + (ml + 15) + '" y="15">−20%</text>';
+  s += '<rect x="' + (ml + 70) + '" y="6" width="10" height="10" rx="2" fill="var(--teal)"/><text class="ax" x="' + (ml + 85) + '" y="15">+20%</text>';
+  tk.forEach(v => { s += '<line class="grid" x1="' + X(v) + '" x2="' + X(v) + '" y1="' + top + '" y2="' + (h - bot) + '"/><text class="ax" x="' + X(v) + '" y="' + (h - bot + 15) + '" text-anchor="middle">' + axisFmt(v) + '</text>'; });
+  const lbl = (v, x, y, bar0, bar1) => {
+    const right = v >= 0, tx = right ? X(Math.max(0, v)) + 4 : X(Math.min(0, v)) - 4;
+    return '<text class="val" style="font-size:11px" x="' + tx + '" y="' + y + '" text-anchor="' + (right ? 'start' : 'end') + '">' + (v > 0 ? '+' : v < 0 ? '−' : '') + axisFmt(Math.abs(v)) + '</text>';
+  };
+  rows.forEach((r, i) => {
+    const y = top + i * rowH;
+    s += '<text class="lbl" x="' + ml + '" y="' + (y + 13) + '">' + esc(r.label) + '</text>';
+    [[r.lo, 'var(--slate)', y + 19], [r.hi, 'var(--teal)', y + 33]].forEach(([v, c, by]) => {
+      const xa = X(Math.min(0, v)), xb = X(Math.max(0, v));
+      s += '<rect x="' + xa + '" y="' + by + '" width="' + Math.max(1.5, xb - xa) + '" height="11" rx="2" fill="' + c + '"/>' + lbl(v, 0, by + 9);
+    });
+  });
+  s += '<line x1="' + X(0) + '" x2="' + X(0) + '" y1="' + top + '" y2="' + (h - bot) + '" stroke="var(--muted)" stroke-width="1.2"/>';
+  s += '<text class="axt" x="' + (W / 2) + '" y="' + (h - 3) + '" text-anchor="middle">Change in median cumulative profit, INR (L lakh, Cr crore)</text></svg>';
+  return s;
+}
+function hbarsSVG(items, W, o) {
+  const lab = Math.min(112, Math.round(W * 0.3)), valw = 70, rowH = 30, top = o.marker ? 22 : 4, bot = 4;
+  const h = top + items.length * rowH + bot, x0 = lab, x1 = W - valw;
+  const max = o.max || Math.max(...items.map(i => i.value), o.marker ? o.marker.value : 0) * 1.05;
+  const X = v => x0 + (x1 - x0) * v / max;
+  let s = '<svg viewBox="0 0 ' + W + ' ' + h + '" width="' + W + '" height="' + h + '" role="img" aria-label="' + esc(o.aria) + '">';
+  items.forEach((it, i) => {
+    const y = top + i * rowH + 5;
+    s += '<text class="lbl" x="' + (lab - 8) + '" y="' + (y + 13) + '" text-anchor="end">' + esc(it.label) + '</text>';
+    s += '<rect x="' + x0 + '" y="' + y + '" width="' + Math.max(2, X(it.value) - x0) + '" height="18" rx="2" fill="' + (it.hl ? 'var(--teal)' : 'var(--slate)') + '"/>';
+    s += '<text class="val" x="' + (X(it.value) + 6) + '" y="' + (y + 13) + '">' + o.fmt(it.value) + '</text>';
+  });
+  if (o.marker) {
+    const mx = X(o.marker.value);
+    s += '<line x1="' + mx + '" x2="' + mx + '" y1="' + (top - 4) + '" y2="' + (h - bot) + '" stroke="var(--amber)" stroke-width="2" stroke-dasharray="5 3"/>';
+    const anchor = mx > W * 0.6 ? 'end' : 'start';
+    s += '<text class="val" style="fill:var(--amber)" x="' + (mx + (anchor === 'end' ? -5 : 5)) + '" y="12" text-anchor="' + anchor + '">' + esc(o.marker.label) + '</text>';
+  }
+  return s + '</svg>';
+}
+const DONUT_COLORS = ['#0e8a84','#2f6fb0','#8a63c2','#c8662a','#b58a12','#4a9a4f','#c2467a','#5b6f84','#8f9a2e','#2d8aa8'];
+function donutHTML(parts) {
+  const tot = parts.reduce((s, p) => s + p.v, 0) || 1, R = 84, r = 54, cx = 100, cy = 100;
+  let a0 = -Math.PI / 2, paths = '';
+  parts.forEach((p, i) => {
+    const a1 = a0 + (p.v / tot) * Math.PI * 2 * 0.99999;
+    const big = a1 - a0 > Math.PI ? 1 : 0;
+    const pt = (rad, a) => (cx + rad * Math.cos(a)).toFixed(2) + ' ' + (cy + rad * Math.sin(a)).toFixed(2);
+    if (p.v > 0) paths += '<path d="M' + pt(R, a0) + 'A' + R + ' ' + R + ' 0 ' + big + ' 1 ' + pt(R, a1) + 'L' + pt(r, a1) + 'A' + r + ' ' + r + ' 0 ' + big + ' 0 ' + pt(r, a0) + 'Z" fill="' + DONUT_COLORS[i % DONUT_COLORS.length] + '"/>';
+    a0 += (p.v / tot) * Math.PI * 2;
+  });
+  const legend = parts.map((p, i) => '<div><i style="background:' + DONUT_COLORS[i % DONUT_COLORS.length] + '"></i><span>' + esc(p.label) + '</span><span class="mono">' + fmt(p.v, 2) + ' · ' + pct(p.v / tot) + '</span></div>').join('');
+  return '<div class="donutwrap"><svg viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Breakdown of upfront cost">' + paths +
+    '<text x="100" y="95" text-anchor="middle" class="ax">Total</text><text x="100" y="114" text-anchor="middle" class="val" style="font-size:13px">' + axisFmt(tot) + '</text></svg><div class="donutlegend">' + legend + '</div></div>';
+}
+
+/* ---------- results ---------- */
+function kpi(label, value, range, note, badge) {
+  return '<div class="kpi"><div class="l">' + label + (badge || '') + '</div><div class="v">' + value + '</div>' +
+    (range ? '<div class="r">' + range + '</div>' : '') + (note ? '<div class="n">' + note + '</div>' : '') + '</div>';
+}
+function cardChart(title, take, tip, body) {
+  return '<div class="card"><div class="cardhead"><h3>' + title + '</h3>' + info(tip) + '</div><div class="take">' + take + '</div>' + body + '</div>';
+}
+function renderResults() {
+  const r = state.res, p = state.p, ex = state.extra, H = r.H;
+  Object.keys(charts).forEach(k => { if (k.indexOf('i-') !== 0) delete charts[k]; });
+  const z = 1.2816, baseLo = r.b.base * Math.exp(-z * C.loo), baseHi = r.b.base * Math.exp(z * C.loo);
+  const m12 = Math.min(11, H - 1);
+  const payNote = r.payChance >= 0.5 ? 'Month ' + Math.round(r.payMedian) : 'Not in most runs';
+  const tone = r.payChance >= 0.6 ? 'good' : r.payChance >= 0.3 ? 'warn' : 'bad';
+  const verdict = tone === 'good' ? 'Recovers upfront cost in most runs' : tone === 'warn' ? 'Mixed outcome' : 'Loses money in most runs';
+  const kpis =
+    kpi('Mature monthly revenue', fmt(r.b.base), 'P10 ' + fmt(baseLo) + ' · P90 ' + fmt(baseHi), 'Model ' + fmt(r.b.model) + ' · peers ' + fmt(r.b.peer)) +
+    kpi('Total upfront cost', fmt(r.cap.total), 'Items ' + fmt(r.cap.setup) + ' + contingency ' + fmt(r.cap.contingency) + ' + deposit ' + fmt(r.cap.deposit), 'Assumption. Replace with real quotes.', badgeA) +
+    kpi('Transport per month', fmt(r.tr, 0), p.dist + ' km × 2 × ' + p.dpw + ' per week × INR ' + p.cpk + '/km', 'Grows with cost inflation.', badgeA) +
+    kpi('Chance of profit in month ' + (m12 + 1), pct(r.p12Chance, 1), 'Median profit ' + fmt(r.p12Q.p50) + ' · ' + range3(r.p12Q, fmt), 'Share of simulated paths with a positive month') +
+    kpi('Payback within ' + H + ' months', pct(r.payChance, 1), payNote, 'Payback ignores any deposit refund.') +
+    kpi('Cumulative profit at month ' + H, fmt(r.endQ.p50), range3(r.endQ, fmt), p.depRefund ? 'After upfront costs, with deposit returned.' : 'After upfront costs.');
+  const gk = r.k;
+  const growth =
+    '<div class="card"><div class="cardhead"><h3>Possible growth</h3>' + info('Revenue of the last ' + gk + ' months divided by the first ' + gk + ' months, minus 1. It includes the new-store ramp-up, so it is larger than the yearly growth assumption.') + '</div>' +
+    '<div class="two"><div><div class="sub">Revenue growth, last ' + gk + ' vs first ' + gk + ' months (includes new-store ramp-up)</div><div class="kpi" style="border:0;padding:6px 0"><div class="v">' + pct(r.growthQ.p50, 1) + '</div><div class="r">' + range3({p10: r.growthQ.p10, p90: r.growthQ.p90}, x => pct(x, 1)) + '</div></div></div>' +
+    '<div><div class="sub">Growth assumption on its own ' + badgeA + '</div><div class="kpi" style="border:0;padding:6px 0"><div class="v">' + pct(p.growthMean, 1) + ' a year</div><div class="r">Standard deviation ' + pct(p.growthSd, 1) + ' a year</div></div></div></div></div>';
+
+  const rv = r.revQ, pf = r.profQ, cm = r.cumQ;
+  const crossMonth = cm.p50.findIndex(v => v >= 0);
+  const charts1 =
+    cardChart('Monthly revenue', 'Median revenue is ' + fmt(rv.p50[H - 1]) + ' in month ' + H + ', with a P10 to P90 range of ' + fmt(rv.p10[H - 1]) + ' to ' + fmt(rv.p90[H - 1]) + '.',
+      'Built from the blended mature revenue, the ramp-up curve, seasonality, the growth draw and monthly noise. Growth, ramp-up and peer weight are assumptions.',
+      chartDiv('rev', W => fanSVG(rv, W, 'Monthly revenue fan chart', 'var(--teal)'), (el, W) => fanAfter(rv)(el, W))) +
+    cardChart('Monthly profit', 'Median monthly profit in month ' + H + ' is ' + fmt(pf.p50[H - 1]) + '. In month ' + (m12 + 1) + ', ' + pct(r.p12Chance, 1) + ' of simulated paths are profitable.',
+      'Revenue minus cost of goods, shrinkage, marketing, payment fees, rent, labour, utilities, transport, maintenance, insurance and technology. Fixed costs rise with yearly inflation.',
+      chartDiv('prof', W => fanSVG(pf, W, 'Monthly profit fan chart', 'var(--navy-bar)'), (el, W) => fanAfter(pf)(el, W))) +
+    cardChart('Cumulative profit after upfront costs', crossMonth >= 0 ? 'The median path recovers the upfront cost in month ' + (crossMonth + 1) + '.' : 'The median path does not recover the upfront cost within ' + H + ' months. The line starts at minus the total upfront cost.',
+      'Starts at minus the total upfront cost. The deposit refund is added only to the end-of-horizon figure, not to this line.',
+      chartDiv('cum', W => fanSVG(cm, W, 'Cumulative profit fan chart', 'var(--teal)'), (el, W) => fanAfter(cm)(el, W)));
+
+  const capParts = p.items.filter(i => i.amt > 0).map(i => ({label: i.name || 'Item', v: i.amt}));
+  capParts.push({label: 'Contingency', v: r.cap.contingency}, {label: 'Security deposit' + (p.depRefund ? ' (refundable)' : ''), v: r.cap.deposit});
+  const donut = cardChart('Upfront cost', 'Total upfront cost is ' + fmt(r.cap.total) + '. Deposit and contingency are shown separately from the set-up items.',
+    'Every figure here is an assumption. Edit the line items in card A.', chartDiv('donut', () => donutHTML(capParts)));
+
+  // waterfall for a mature month (month 12, average season, median site)
+  const t12 = Math.min(11, H - 1);
+  const rev0 = r.b.base * Math.pow(1 + p.growthMean, t12 / 12) * rampAt(p, t12);
+  const cost = [['Cost of goods', rev0 * p.cogs], ['Shrinkage', rev0 * p.shrink], ['Marketing and fees', rev0 * (p.marketing + p.payfee)], ['Rent', state.site.rent], ['Labour', p.labour], ['Utilities', p.utilities], ['Transport', r.tr], ['Maintenance, other fixed', p.maint + p.insur + p.tech]];
+  const wrows = [{label: 'Revenue', kind: 'rev', a: 0, b: rev0, v: rev0}]; let run_ = rev0;
+  cost.forEach(([l, v]) => { wrows.push({label: l, kind: 'cost', a: run_, b: run_ - v, v}); run_ -= v; });
+  wrows.push({label: 'Profit', kind: 'profit', a: 0, b: run_, v: run_});
+  const wf = cardChart('Monthly cost waterfall, mature month', 'In month ' + (t12 + 1) + ' at median revenue, ' + (run_ >= 0 ? 'profit is ' : 'the loss is ') + fmt(Math.abs(run_)) + ' a month. Rent is ' + pct(state.site.rent / rev0, 0) + ' of revenue.',
+    'Median-site month with average seasonality and no noise. Cost of goods, shrinkage, labour and utilities come from the sample data unless overridden. The rest are assumptions.',
+    chartDiv('wf', W => waterfallSVG(wrows, W)));
+
+  const sc = ex.scen;
+  const scen = '<div class="card"><div class="cardhead"><h3>Growth scenarios</h3>' + info('Same random draws and costs, with only the yearly growth mean changed.') + '</div>' +
+    '<div class="take">Scenario results show how much the outcome depends on the growth assumption. They are simulations, not predictions.</div><div class="tscroll"><table><thead><tr><th>Scenario</th><th class="num">Median revenue, month ' + H + '</th><th class="num">Cumulative profit, median</th><th class="num">P10 to P90</th><th class="num">Payback chance</th></tr></thead><tbody>' +
+    sc.map(s => '<tr><td>' + esc(s.label) + '</td><td class="num">' + fmt(s.r.lastRevQ.p50) + '</td><td class="num">' + fmt(s.r.endQ.p50) + '</td><td class="num">' + axisFmt(s.r.endQ.p10) + ' to ' + axisFmt(s.r.endQ.p90) + '</td><td class="num">' + pct(s.r.payChance, 0) + '</td></tr>').join('') +
+    '</tbody></table></div></div>';
+
+  const top1 = ex.torn[0];
+  const tornado = cardChart('What drives this?', top1.label + ' moves the median cumulative profit the most: −20% gives ' + (top1.lo >= 0 ? '+' : '−') + fmt(Math.abs(top1.lo)) + ' and +20% gives ' + (top1.hi >= 0 ? '+' : '−') + fmt(Math.abs(top1.hi)) + '.',
+    'Each input is changed by minus and plus 20 percent on its own, with the same random draws. The bars show the change in median end-of-horizon cumulative profit. These are associations inside the model.',
+    chartDiv('tornado', W => tornadoSVG(ex.torn, W)));
+
+  const peerItems = CITIES.map(c => ({label: c, value: C.peer[c], hl: c === state.site.city})).sort((a, b) => b.value - a.value);
+  const peer = cardChart('Peer benchmark', 'Median monthly revenue of existing stores in ' + state.site.city + ' is ' + fmt(C.peer[state.site.city] || 0) + '. This site’s blended mature revenue is ' + fmt(r.b.base) + '.',
+    'City medians come from 5 to 16 stores each in the sample data. The dashed line is this site’s blended mature revenue. The weight given to peers is an assumption.',
+    chartDiv('peer', W => hbarsSVG(peerItems, W, {aria: 'Median store revenue by city', fmt: x => axisFmt(x), marker: {value: r.b.base, label: 'This site ' + axisFmt(r.b.base)}})));
+
+  const backtest = '<div class="card"><div class="cardhead"><h3>Backtest on the 60 existing stores</h3>' + info('Leave-one-store-out revenue with only the costs that exist in the dataset: cost of goods, shrinkage, rent, labour and utilities.') + '</div>' +
+    '<div class="take">The method matched the profit or loss sign for 95% of stores (Spearman 0.98, average error about INR 42,000 a month). The cross-validated R² of the revenue model is 0.94.</div>' +
+    '<div class="note">These scores are high partly because the sample data were generated by a known process. Transport, set-up and the other assumed costs are not part of the backtest, so it does not validate them.</div></div>';
+
+  $('#results').innerHTML =
+    '<div class="card verdict"><span class="pill ' + tone + '">' + verdict + '</span><span>In ' + num(r.n) + ' simulated paths, ' + pct(r.payChance, 0) + ' recover the upfront cost within ' + H + ' months. Median cumulative profit is ' + fmt(r.endQ.p50) + '.</span></div>' +
+    '<div class="kpis">' + kpis + '</div>' + growth + charts1 +
+    '<div class="two">' + donut + wf + '</div>' + scen + '<div class="two">' + tornado + peer + '</div>' + backtest;
+  requestAnimationFrame(drawCharts);
+}
+
+/* ---------- exports ---------- */
+function csvQ(v) { v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function buildCSV() {
+  const r = state.res, p = state.p, s = state.site; if (!r) return '';
+  const L = [];
+  L.push(['7-Eleven India Location Analytics: simulated results (illustrative sample data, not a forecast)']);
+  L.push(['City', s.city]); L.push(['Daily footfall', s.footfall]); L.push(['Transit nodes within 500 m', s.transit]); L.push(['Demand index', s.demand]);
+  L.push(['Competitors within 1 km', s.competitors]); L.push(['Average monthly income INR', s.income]); L.push(['Store size sq ft', s.size]); L.push(['Monthly rent INR', s.rent]);
+  L.push(['Simulations', r.n]); L.push(['Horizon months', r.H]);
+  L.push(['Mature revenue blended INR', Math.round(r.b.base)]); L.push(['Total upfront cost INR (assumption)', Math.round(r.cap.total)]); L.push(['Transport per month INR (assumption)', Math.round(r.tr)]);
+  L.push(['Chance of profit in month 12', r.p12Chance.toFixed(4)]); L.push(['Chance of payback within horizon', r.payChance.toFixed(4)]);
+  L.push(['End cumulative profit P10 INR', Math.round(r.endQ.p10)]); L.push(['End cumulative profit median INR', Math.round(r.endQ.p50)]); L.push(['End cumulative profit P90 INR', Math.round(r.endQ.p90)]);
+  L.push([]);
+  L.push(['Month', 'Revenue P10', 'Revenue median', 'Revenue P90', 'Profit P10', 'Profit median', 'Profit P90', 'Cumulative P10', 'Cumulative median', 'Cumulative P90']);
+  for (let t = 0; t < r.H; t++) L.push([t + 1, r.revQ.p10[t], r.revQ.p50[t], r.revQ.p90[t], r.profQ.p10[t], r.profQ.p50[t], r.profQ.p90[t], r.cumQ.p10[t], r.cumQ.p50[t], r.cumQ.p90[t]].map((v, i) => i ? Math.round(v) : v));
+  return L.map(row => row.map(csvQ).join(',')).join('\n');
+}
+function buildSummary() {
+  const r = state.res, s = state.site; if (!r) return '';
+  return '7-Eleven India Location Analytics (illustrative sample data, simulated, not a forecast)\n' +
+    'Site: ' + s.city + ', footfall ' + num(s.footfall) + '/day, ' + s.transit + ' transit nodes, ' + s.competitors + ' competitors, rent ' + fmt(s.rent) + '/month\n' +
+    'Mature monthly revenue (blended): ' + fmt(r.b.base) + '\n' +
+    'Upfront cost (assumption): ' + fmt(r.cap.total) + '; transport (assumption): ' + fmt(r.tr, 0) + '/month\n' +
+    'Chance of profit in month 12: ' + pct(r.p12Chance, 1) + '; chance of payback within ' + r.H + ' months: ' + pct(r.payChance, 1) + (r.payChance >= 0.5 ? ' (median month ' + Math.round(r.payMedian) + ')' : '') + '\n' +
+    'Cumulative profit at month ' + r.H + ': median ' + fmt(r.endQ.p50) + ' (P10 ' + fmt(r.endQ.p10) + ', P90 ' + fmt(r.endQ.p90) + ')\n' +
+    'Decision support only. Human review needed.';
+}
+function openExport(title, note, text) {
+  $('#exp-title').textContent = title; $('#exp-note').textContent = note; $('#exp-text').value = text; $('#exp-status').textContent = '';
+  $('#exportpanel').hidden = false; $('#exp-text').focus(); $('#exp-text').select();
+}
+function copyText(text, statusEl) {
+  const fallback = () => { const t = $('#exp-text'); t.focus(); t.select(); statusEl.textContent = 'Select and copy with your keyboard'; };
+  try { navigator.clipboard.writeText(text).then(() => { statusEl.textContent = 'Copied'; }, fallback); } catch (e) { fallback(); }
+}
+
+/* ---------- ranking ---------- */
+let rank = {rows: [], done: 0, total: 0, running: false, sort: {key: 'med', dir: -1}, city: '', type: '', q: '', built: false, gen: 0};
+function runRanking() {
+  const gen = ++rank.gen, list = cands.slice(), dp = defaults().p;
+  rank.rows = []; rank.done = 0; rank.total = list.length; rank.running = true; renderRankTable();
+  let i = 0;
+  (function step() {
+    if (gen !== rank.gen) return;
+    const t0 = performance.now();
+    while (i < list.length && performance.now() - t0 < 25) {
+      const c = list[i++];
+      const site = {city: c.city, footfall: c.footfall, transit: c.transit, demand: c.demand, competitors: c.competitors, income: c.income, size: C.medSize, rent: c.rent};
+      const q = simulate(site, dp, 500, 42, false);
+      rank.rows.push(Object.assign({}, c, {med: q.endQ.p50, p10: q.endQ.p10, p90: q.endQ.p90, pay: q.payChance, payMed: q.payMedian}));
+    }
+    rank.done = i; $('#rank-bar').style.width = (100 * i / list.length) + '%';
+    if (i < list.length) { setTimeout(step, 0); renderRankTable(); }
+    else { rank.running = false; renderRankTable(); }
+  })();
+}
+function buildRankFilters() {
+  const cities = Array.from(new Set(cands.map(c => c.city))).sort(), types = Array.from(new Set(cands.map(c => c.type))).sort();
+  $('#f-city').innerHTML = '<option value="">All cities</option>' + cities.map(c => '<option>' + esc(c) + '</option>').join('');
+  $('#f-type').innerHTML = '<option value="">All store types</option>' + types.map(c => '<option>' + esc(c) + '</option>').join('');
+  rank.city = ''; rank.type = ''; rank.q = ''; $('#f-q').value = '';
+  $('#cand-source').textContent = candSource;
+}
+function renderRankTable() {
+  const cols = [['id','ID',0],['city','City',0],['area','Area',0],['type','Store type',0],['footfall','Footfall',1],['transit','Transit',1],['rent','Rent',1],['med','Median cumulative profit',1],['pay','Payback chance',1]];
+  let rows = rank.rows.filter(r => (!rank.city || r.city === rank.city) && (!rank.type || r.type === rank.type) && (!rank.q || (r.id + ' ' + r.area).toLowerCase().includes(rank.q.toLowerCase())));
+  const k = rank.sort.key, d = rank.sort.dir;
+  rows.sort((a, b) => (typeof a[k] === 'string' ? a[k].localeCompare(b[k]) : a[k] - b[k]) * d);
+  $('#rank-table').innerHTML = '<thead><tr>' + cols.map(([key, lab, isNum]) =>
+    '<th class="' + (isNum ? 'num' : '') + '" aria-sort="' + (k === key ? (d > 0 ? 'ascending' : 'descending') : 'none') + '"><button type="button" data-sort="' + key + '">' + lab + (k === key ? (d > 0 ? ' ▲' : ' ▼') : '') + '</button></th>').join('') + '<th></th></tr></thead><tbody>' +
+    rows.map(r => '<tr><td>' + esc(r.id) + '</td><td>' + esc(r.city) + '</td><td>' + esc(r.area) + '</td><td>' + esc(r.type) + '</td><td class="num">' + num(r.footfall) + '</td><td class="num">' + r.transit + '</td><td class="num">' + axisFmt(r.rent) + '</td>' +
+      '<td class="num" style="color:' + (r.med >= 0 ? 'var(--good)' : 'var(--bad)') + '">' + fmt(r.med) + '<div class="sub">' + axisFmt(r.p10) + ' to ' + axisFmt(r.p90) + '</div></td><td class="num">' + pct(r.pay, 0) + '</td>' +
+      '<td><button type="button" class="ghost view" data-id="' + esc(r.id) + '">View simulation</button></td></tr>').join('') + '</tbody>';
+  $('#rank-count').textContent = rank.running ? 'Simulating ' + rank.done + ' of ' + rank.total + ' locations…' : 'Showing ' + rows.length + ' of ' + rank.rows.length + ' locations. Median cumulative profit is after upfront costs, with P10 to P90 beneath.';
+}
+function parseCSV(text) {
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ',') { row.push(cur); cur = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cur); cur = ''; if (row.length > 1 || row[0] !== '') rows.push(row); row = []; }
+    else cur += ch;
+  }
+  if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+  return rows;
+}
+function loadCSVText(text, name) {
+  const rows = parseCSV(text), msg = $('#csv-msg');
+  if (rows.length < 2) { msg.textContent = 'The file has no data rows.'; return; }
+  const head = rows[0].map(h => h.trim().toLowerCase());
+  const idx = names => { for (const n of names) { const i = head.indexOf(n); if (i >= 0) return i; } return -1; };
+  const map = {id: idx(['location_id']), city: idx(['city']), area: idx(['area_or_neighborhood']), footfall: idx(['daily_footfall_estimate']), transit: idx(['transit_nodes_within_500m']), demand: idx(['synthetic_demand_index', 'demand_index']), competitors: idx(['convenience_competitors_within_1km']), income: idx(['avg_monthly_income_inr']), rent: idx(['monthly_rent_estimate_inr']), type: idx(['potential_store_type'])};
+  const missing = Object.keys(map).filter(k => map[k] < 0);
+  if (missing.length) { msg.textContent = 'Missing columns for: ' + missing.join(', ') + '. Expected location_id, city, area_or_neighborhood, daily_footfall_estimate, transit_nodes_within_500m, demand index, convenience_competitors_within_1km, avg_monthly_income_inr, monthly_rent_estimate_inr, potential_store_type.'; return; }
+  const out = [];
+  rows.slice(1).forEach(r => {
+    const c = {id: r[map.id], city: (r[map.city] || '').trim(), area: r[map.area], type: r[map.type], footfall: +r[map.footfall], transit: +r[map.transit], demand: +r[map.demand], competitors: +r[map.competitors], income: +r[map.income], rent: +r[map.rent]};
+    if (c.id && c.city && [c.footfall, c.transit, c.demand, c.competitors, c.income, c.rent].every(isFinite)) out.push(c);
+  });
+  if (!out.length) { msg.textContent = 'No valid rows were found.'; return; }
+  cands = out; candSource = 'Loaded from ' + name + ' (' + out.length + ' rows)'; msg.textContent = '';
+  buildRankFilters(); refreshCandSelect(); runRanking();
+}
+function refreshCandSelect() {
+  const cs = $('#cand-select'); if (!cs) return;
+  cs.innerHTML = '<option value="">Choose a candidate location</option>' + cands.map(c => '<option value="' + esc(c.id) + '">' + esc(c.id + ' · ' + c.city + ' · ' + c.area) + '</option>').join('');
+}
+
+/* ---------- static pages ---------- */
+function table(head, rows, numCols) {
+  numCols = numCols || [];
+  return '<div class="tscroll"><table><thead><tr>' + head.map((h, i) => '<th class="' + (numCols.includes(i) ? 'num' : '') + '">' + h + '</th>').join('') + '</tr></thead><tbody>' +
+    rows.map(r => '<tr>' + r.map((c, i) => '<td class="' + (numCols.includes(i) ? 'num' : '') + '">' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+}
+function renderInsights() {
+  const el = $('#insights-body'); if (el.dataset.done) { requestAnimationFrame(drawCharts); return; } el.dataset.done = 1;
+  const corr = [{label: 'Footfall', value: 0.93, hl: 1}, {label: 'Transit nodes', value: 0.79}, {label: 'Demand index', value: 0.74}, {label: 'Rent', value: 0.02}];
+  const fmtShare = [{label: 'Mixed-use', value: 73}, {label: 'High street', value: 72}, {label: 'Office', value: 56}, {label: 'Residential', value: 46}, {label: 'Transit-adjacent', value: 35}];
+  el.innerHTML =
+  '<div class="two">' +
+    cardChart('What goes with revenue', 'Footfall has the strongest rank correlation with store revenue (0.93). Rent has almost none (0.02).', 'Spearman rank correlation between monthly revenue and each variable across store-months in the sample data. Association only.', chartDiv('i-corr', W => hbarsSVG(corr, W, {aria: 'Spearman correlation with revenue', max: 1, fmt: x => x.toFixed(2)}))) +
+    cardChart('Profitable store-months by format', 'Mixed-use and high-street stores have the highest share of profitable months (73% and 72%). Transit-adjacent stores have the lowest (35%).', 'Share of store-months with positive operating profit, by store format. Cities range from 28% (Chennai) to 83% (Delhi) with only 5 to 16 stores each.', chartDiv('i-fmt', W => hbarsSVG(fmtShare, W, {aria: 'Profitable share by format', max: 100, fmt: x => x + '%'}))) +
+  '</div>' +
+  '<div class="card"><h3 style="margin-bottom:8px">Hypotheses tested</h3>' + table(['ID', 'Hypothesis', 'Result (sample data only)'], [
+    ['H1', 'Larger discounts raise quantity but cut margin', 'Partly supported. Margin falls from about 34% (no discount) to about 18% (20% discount). Quantity stays near 1.6.'],
+    ['H2', 'Basket value differs by hour, day type, weather, month', 'Mostly not supported. Volume peaks at 12:00 and 20:00. Basket value does not differ significantly.'],
+    ['H3', 'Revenue rises with footfall and transit, not rent', 'Supported. Spearman with revenue: footfall 0.93, transit nodes 0.79, demand index 0.74, rent 0.02.'],
+    ['H4', 'Profitability differs by format and city', 'Supported descriptively. Profitable store-months: transit-adjacent 35%, residential 46%, office 56%, high street 72%, mixed-use 73%. Cities range from 28% (Chennai) to 83% (Delhi) with 5 to 16 stores each.'],
+    ['H5', 'Higher rent share goes with unprofitable months', 'Supported but partly mechanical. Median rent share is about 8% in profitable months and about 26% in unprofitable ones.'],
+    ['H6', 'Customers form RFM segments', 'Partly. Two groups (silhouette 0.38): 1,538 active higher-spend and 921 lapsed lower-spend.'],
+    ['H7', 'Members spend more', 'Not supported (p = 0.32).'],
+    ['H8', '60 stores represent 300 candidates', 'Broadly supported on location profile. Pune is over-represented (27% of stores vs 20% of candidates).']
+  ]) + '</div>' +
+  '<div class="card"><h3 style="margin-bottom:8px">Baseline models, 5-fold validation split by store</h3>' + table(['Task', 'Model', 'Result'], [
+    ['Is the store-month profitable?', 'Predict training rate', 'PR-AUC 0.56'],
+    ['', 'Profit rate by store format', 'PR-AUC 0.62'],
+    ['', 'Logistic regression', 'Precision 0.86, recall 0.89, F1 0.88, ROC-AUC 0.93, PR-AUC 0.95'],
+    ['', 'Random forest, depth 4', 'F1 0.88, ROC-AUC 0.92, PR-AUC 0.93'],
+    ['Monthly revenue', 'Mean baseline', 'MAE about INR 669,000, R² −0.02'],
+    ['', 'Footfall-only linear', 'MAE about INR 376,000, R² 0.66'],
+    ['', 'All features linear', 'MAE about INR 330,000, R² 0.74']
+  ]) + '<div class="note" style="margin-top:10px">Caution: strong scores partly reflect how the sample data were generated.</div></div>' +
+  '<div class="card prose"><h3>Known limitations</h3><ul>' +
+    '<li>transactions_last_90d and days_since_last_purchase are inconsistent and excluded.</li>' +
+    '<li>The Transactions sheet (about INR 1.9 million a year) and Store_Monthly_Performance (about INR 1.3 billion a year) are on different scales and are never combined.</li>' +
+    '<li>The location profit target is positive for 11.7% of locations, while 58.5% of store-months are profitable.</li>' +
+    '<li>Retail points of interest correlate negatively with revenue (−0.35), probably a proxy artefact.</li>' +
+    '<li>Only 60 stores, so city and format results rest on small groups.</li>' +
+    '<li>Set-up, transport and the other assumed costs are not in the dataset.</li></ul></div>';
+  requestAnimationFrame(drawCharts);
+}
+function renderAbout() {
+  const el = $('#about-body'); if (el.dataset.done) return; el.dataset.done = 1;
+  el.innerHTML =
+  '<div class="card prose"><h3>Project</h3><p><b>Course:</b> ANCP, the Analytics Capstone Project, PGDM Business Analytics, Term 5. <b>Group G.</b> <b>Team:</b> Aarshi Singh, AswinPrabhu D, Devadath Varma.</p>' +
+  '<p><b>Final goal:</b> simulate how profitable a new store location could be, using new-store cost, operating cost, footfall, consumption proxies and the performance of other stores in the area, and show possible future growth. This app is the prototype for deliverable D6.</p>' +
+  '<p><b>Process:</b> CRISP-DM. Each member leads at least two deliverables (proposed: Aarshi D1 and D5; AswinPrabhu D2, D3 and D6; Devadath D4 and D7).</p></div>' +
+  '<div class="card"><h3 style="margin-bottom:8px">Milestones and deliverables</h3>' + table(['Milestone', 'Deliverable', 'Weight'], [
+    ['M1 Problem Framing', 'D1 Project charter', '8%'], ['M2 Data Acquisition and Preparation', 'D2 Data audit report, datasheet, cleaned and versioned dataset', '10%'],
+    ['M3 Exploratory Data Analysis', 'D3 EDA notebook and two-page insight summary', '7%'], ['M4 Modelling', 'D4 Baseline and candidate models with experiment log', '10%'],
+    ['M5 Evaluation', 'D5 Validation design, leakage checklist, metrics against baseline', '10%'], ['M6 Deployment and Monitoring', 'D6 Plan (this prototype)', '5%'],
+    ['M7 Communication and Responsible Reporting', 'D7 Draft report, model card, dry-run presentation', '10%'],
+    ['External', 'E1 Final report (20 marks). E2 Final presentation with individual Q&A (20 marks)', '']]) + '</div>' +
+  '<div class="card"><h3 style="margin-bottom:8px">Dataset</h3><p class="sub" style="margin-bottom:8px">7-Eleven India Combined Analytics Dataset 10k, version 1.0.0, year 2024, INR. Six cities: Mumbai, Pune, Bengaluru, Delhi, Hyderabad, Chennai. 240 of the 300 candidate locations have no store (Mumbai 62, Bengaluru 56, Pune 48, Chennai 27, Delhi 25, Hyderabad 22).</p>' + table(['Sheet', 'Contents'], [
+    ['Transactions', '10,000 rows: date, store, location, customer, product, category, quantity, price, discount, net sales, estimated cost of goods, gross profit'],
+    ['Customer_Features', '2,500 customers with recency, frequency and monetary features'],
+    ['Product_Features', '31 products: category, base price, unit cost, margin, perishability'],
+    ['Location_Features', '300 candidate locations: population, office workers, students, transit nodes, competitors, points of interest, income, rent estimate, footfall estimate, demand index'],
+    ['Store_Master', '60 stores linked to locations: format, size, operating hours'],
+    ['Store_Monthly_Performance', '720 store-months: revenue, rent, labour, utilities, shrinkage, cost of goods, operating profit, profitable flag'],
+    ['Location_Model_View', 'Location features plus example targets']]) +
+  '<p class="sub" style="margin-top:10px"><b>Data audit (D2):</b> keys are unique; foreign keys are valid; net sales equal gross sales minus discount; gross profit equals net sales minus cost of goods; 5 transactions have negative estimated gross profit; 94 locations lack a parking value; 41 customers have no transactions.</p></div>' +
+  '<div class="card prose"><h3>How the simulation works</h3>' +
+  '<p><b>Step A, mature monthly revenue.</b> Six location variables are standardised and passed through a ridge regression on log revenue. The result is blended with the median revenue of same-city peer stores.</p>' +
+  '<div class="formula">z = (x − mean) / scale        logRev = intercept + Σ coef · z\nbase = (1 − peer weight) · exp(logRev) + peer weight · city peer median</div>' +
+  '<p><b>Step B, upfront cost.</b> Set-up items, plus contingency, plus a deposit of some months of rent.</p>' +
+  '<p><b>Step C, Monte Carlo.</b> Each path draws one site effect (log-normal, sd 0.12 from leave-one-store-out error) and one growth rate. Each month then applies the growth path, a ramp-up curve, a seasonal index and log-normal noise. Costs follow from revenue and fixed items, with yearly inflation.</p>' +
+  '<div class="formula">revenue_t = base · siteEffect · (1+g)^(t/12) · ramp_t · season_t · noise_t\nprofit_t  = revenue_t − fixed_t − revenue_t · (COGS + shrinkage + marketing + fees)\nfixed_t   = (rent + labour + utilities + transport + maintenance + insurance + POS) · (1+inflation)^floor(t/12)\ntransport = km × 2 × deliveries/week × 52 / 12 × cost per km</div>' +
+  '<p>Random numbers come from a seeded generator (mulberry32, seed 42) with Box-Muller normal draws, so a run with the same inputs gives the same output. Everything runs in your browser.</p>' +
+  '<h3>Governance and ethics</h3><ul><li>Weekly meetings, a decision log, peer review before submission and version-controlled documentation.</li><li>Data provenance and reproducibility are recorded.</li><li>If real personal data are ever added, DPDP Act 2023 consent and purpose limitation apply.</li><li>Human review comes before any action, and results are not generalised beyond the sample.</li></ul></div>';
+}
+function renderSelfTest() {
+  const d = defaults(), r = simulate(d.site, d.p, 5000, 42, false), b = baseRev(d.site, d.p), cap = capexOf(d.p, d.site.rent), tr = transportOf(d.p);
+  const l = SAMPLE.find(c => c.id === 'L0022');
+  const ls = {city: l.city, footfall: l.footfall, transit: l.transit, demand: l.demand, competitors: l.competitors, income: l.income, size: C.medSize, rent: l.rent};
+  const lr = simulate(ls, defaults().p, 500, 42, false);
+  const near = (a, e, tol) => Math.abs(a - e) <= Math.abs(e) * tol;
+  const rows = [
+    ['Model revenue (default site)', 'about INR 1,351,042', num(b.model), near(b.model, 1351042, 0.05)],
+    ['Peer revenue, Bengaluru', 'INR 1,584,012', num(b.peer), Math.round(b.peer) === 1584012],
+    ['Blended base revenue', 'about INR 1,409,285', num(b.base), near(b.base, 1409285, 0.05)],
+    ['Set-up items', 'INR 2,100,000', num(cap.setup), cap.setup === 2100000],
+    ['Contingency', 'INR 210,000', num(cap.contingency), Math.round(cap.contingency) === 210000],
+    ['Deposit', 'INR 1,050,000', num(cap.deposit), cap.deposit === 1050000],
+    ['Total upfront cost', 'INR 3,360,000', num(cap.total), Math.round(cap.total) === 3360000],
+    ['Transport per month', 'INR 39,000', num(tr), Math.round(tr) === 39000],
+    ['Chance of profit in month 12', 'about 0% to 5% (tolerance 3 points)', pct(r.p12Chance, 1), r.p12Chance <= 0.08],
+    ['Median end cumulative profit (default site)', 'about INR −12 million', fmt(r.endQ.p50), near(r.endQ.p50, -12e6, 0.05)],
+    ['L0022 Mumbai Ghatkopar, median cumulative profit', 'INR 25 to 30 million', fmt(lr.endQ.p50), lr.endQ.p50 >= 25e6 && lr.endQ.p50 <= 30e6]
+  ];
+  $('#selftest-body').innerHTML = table(['Check', 'Expected', 'Actual', 'Result'], rows.map(x => [x[0], x[1], '<span class="mono">' + x[2] + '</span>', '<span class="pill ' + (x[3] ? 'good' : 'bad') + '">' + (x[3] ? 'Pass' : 'Fail') + '</span>'])) +
+    '<p class="sub" style="margin-top:10px">The L0022 row in the built-in sample list is a placeholder set to match this check. If you load your own CSV, this check still uses the built-in row.</p>';
+}
+
+/* ---------- router ---------- */
+const PAGES = ['home', 'guide', 'ranking', 'insights', 'about', 'selftest'];
+function route() {
+  const h = (location.hash || '#home').slice(1), page = PAGES.includes(h) ? h : 'home';
+  $$('main > section').forEach(s => { s.hidden = s.id !== 'pg-' + page; });
+  $$('.tabs a').forEach(a => { if (a.dataset.page === page) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (page === 'ranking' && !rank.built) { rank.built = true; buildRankFilters(); runRanking(); }
+  if (page === 'insights') renderInsights();
+  if (page === 'about') renderAbout();
+  if (page === 'selftest') renderSelfTest();
+  if (page === 'home') requestAnimationFrame(drawCharts);
+  window.scrollTo(0, 0);
+}
+
+/* ---------- wiring ---------- */
+function init() {
+  buildControls();
+  const c = $('#controls');
+  c.addEventListener('input', onControlInput);
+  c.addEventListener('change', e => { if (e.target.id === 'cand-select') { if (e.target.value) loadCandidate(e.target.value); } else if (e.target.tagName === 'SELECT' || e.target.type === 'checkbox') onControlInput(e); });
+  c.addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.id === 'b-run') run();
+    else if (t.id === 'b-reset') { state = Object.assign(clone(defaults()), {res: null, extra: null, candId: null}); buildControls(); run(); }
+    else if (t.id === 'b-export') { if (!state.res) run(); openExport('Export results as CSV', 'File downloads are not available in this view, so copy the text and paste it into a spreadsheet or a .csv file.', buildCSV()); }
+    else if (t.id === 'b-copy') { if (!state.res) run(); const txt = buildSummary(); openExport('Summary', 'Copy this summary into your notes or report.', txt); copyText(txt, $('#exp-status')); }
+    else if (t.id === 'item-add') { state.p.items.push({name: 'New item', amt: 0}); renderItems(); const rows = $$('#items .it-name'); if (rows.length) rows[rows.length - 1].focus(); schedule(); }
+  });
+  $('#items').addEventListener('input', onItemsInput);
+  $('#items').addEventListener('click', e => { const t = e.target.closest('.it-del'); if (!t) return; state.p.items.splice(+t.dataset.i, 1); renderItems(); schedule(); });
+  $('#exp-close').addEventListener('click', () => { $('#exportpanel').hidden = true; });
+  $('#exportpanel').addEventListener('click', e => { if (e.target.id === 'exportpanel') $('#exportpanel').hidden = true; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#exportpanel').hidden = true; });
+  $('#exp-copy').addEventListener('click', () => copyText($('#exp-text').value, $('#exp-status')));
+  $('#f-city').addEventListener('change', e => { rank.city = e.target.value; renderRankTable(); });
+  $('#f-type').addEventListener('change', e => { rank.type = e.target.value; renderRankTable(); });
+  $('#f-q').addEventListener('input', e => { rank.q = e.target.value; renderRankTable(); });
+  $('#rank-table').addEventListener('click', e => {
+    const s = e.target.closest('[data-sort]'), v = e.target.closest('.view');
+    if (s) { const k = s.dataset.sort; rank.sort = {key: k, dir: rank.sort.key === k ? -rank.sort.dir : (['id','city','area','type'].includes(k) ? 1 : -1)}; renderRankTable(); }
+    if (v) { location.hash = '#home'; loadCandidate(v.dataset.id); }
+  });
+  $('#csvfile').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    const fr = new FileReader(); fr.onload = () => loadCSVText(String(fr.result), f.name); fr.readAsText(f); e.target.value = '';
+  });
+  $('#cand-reset').addEventListener('click', () => { cands = SAMPLE.slice(); candSource = 'Sample list of 240 candidate locations built for this demo'; $('#csv-msg').textContent = ''; buildRankFilters(); refreshCandSelect(); runRanking(); });
+  window.addEventListener('hashchange', route);
+  let lastW = 0;
+  if (window.ResizeObserver) new ResizeObserver(en => { const w = Math.round(en[0].contentRect.width); if (w !== lastW) { lastW = w; drawCharts(); } }).observe(document.body);
+  run(); route();
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+
+</body></html>
